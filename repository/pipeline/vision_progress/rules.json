@@ -1,0 +1,3 @@
+{
+"Block":["masonry"], "Masonry":["masonry"], "Brick":["masonry"], "Plaster":["plaster"], "Steel":["steel_frame"], "Steel beam":["steel_beam"], "Galvanized sheet":["deck"], "Concrete":[], "Aluminium":[], "Screed":[], "Glass":["glazing"], "Wood":[], "Paint":["paint"], "Tile":["tile"], "Door leaf":["door"], "Insulation":["insulation"], "Pipe":["pipe"], "Cable":["wire"]
+}

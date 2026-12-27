@@ -1,0 +1,181 @@
+"""Public entry point. Project-specific choices live in inputs."""
+
+from pathlib import Path
+import argparse, base64, json
+from .models import digest
+from .inference import classify, vocabulary
+from .io_tools import frames, project, from_r8, write_json, save
+from .measure import measure, msp
+
+
+def run(a):
+    out = a.out.resolve()
+    if out.exists() and any(out.iterdir()):
+        raise ValueError("Choose a new report directory")
+    out.mkdir(parents=True, exist_ok=True)
+    classes = vocabulary(a.classes)
+    rules = json.loads(a.rules.read_text(encoding="utf-8"))
+    if any(
+        not isinstance(v, list) or any(t not in classes or t == "unknown" for t in v)
+        for v in rules.values()
+    ):
+        raise ValueError("Invalid material rules")
+    gallery = []
+    if a.r8:
+        if a.video or a.manifest:
+            raise ValueError("Use either video or R8")
+        case, geo = a.r8
+        meta, links = from_r8(case, geo)
+        folder = geo / "crops"
+    elif a.video:
+        folder = out / "frames"
+        folder.mkdir()
+        if a.manifest:
+            meta, links = project(a.video, a.manifest, folder)
+        else:
+            if a.msp:
+                raise ValueError("MSP needs calibrated element links")
+            meta, links = {}, []
+            gallery = frames(a.video, folder, a.seconds)
+    else:
+        raise ValueError("Input required")
+    files = sorted({folder / r["file"] for r in links + gallery})
+    if not files:
+        raise ValueError("No usable visual evidence")
+    result = classify(files, classes, a.port, a.model_id, a.cache, a.clip, a.workers)
+    produce(
+        out,
+        meta,
+        links,
+        result,
+        classes,
+        rules,
+        folder,
+        a.msp,
+        a.field,
+        a.min_gap,
+        gallery,
+    )
+    print(out / "Dashboard.html")
+
+
+def produce(
+    out, meta, links, result, classes, rules, folder, schedule, field, gap, gallery
+):
+    if gap < 1:
+        raise ValueError("min-gap must be positive")
+    if any(digest((folder / k).read_bytes()) != r["sha256"] for k, r in result.items()):
+        raise ValueError("Image changed")
+    write_json(out / "predictions.json", result)
+    write_json(out / "links.json", links)
+    write_json(out / "policy.json", dict(rules=rules, classes=classes, min_gap=gap))
+    if meta:
+        write_json(out / "quantities.json", meta)
+    elems, tasks = measure(meta, links, result, rules, classes, gap)
+    if schedule:
+        msp(schedule, out / "VLM_Estimate.xml", tasks, field)
+    if elems:
+        save(out / "elements.csv", [dict(x, files=";".join(x["files"])) for x in elems])
+        save(out / "activities.csv", list(tasks.values()))
+    rows = []
+    for k, r in result.items():
+        clip = r.get("clip", {})
+        duplicate = any(
+            r["cue"].casefold().strip(" .") == s.casefold().strip(" .")
+            for v in classes.values()
+            for s in v[1:]
+        )
+        rows.append(
+            dict(
+                file=k,
+                label=r["label"],
+                material=classes[r["label"]][0],
+                cue=r["cue"],
+                prompt_repeat=duplicate,
+                clip=clip.get("label", ""),
+                sha256=r["sha256"],
+            )
+        )
+    save(out / "frame_results.csv", rows)
+    if gallery:
+        save(out / "timestamps.csv", gallery)
+    weight_report = None
+    if schedule and (schedule.parent / "schedule.csv").is_file():
+        from .io_tools import read
+
+        weights = read(schedule.parent / "schedule.csv")
+        if (
+            weights
+            and {"activity_id", "activity_weight"} <= weights[0].keys()
+            and len(weights) == len(tasks)
+            and {x["activity_id"] for x in weights} == set(tasks)
+        ):
+            vals = {x["activity_id"]: float(x["activity_weight"]) for x in weights}
+            total = sum(vals.values())
+            if total > 0 and min(vals.values()) >= 0:
+                known = [k for k in tasks if tasks[k]["estimate_pct"] is not None]
+                weight_report = dict(
+                    identified_weight_pct=round(
+                        100 * sum(vals[k] for k in known) / total, 2
+                    ),
+                    evidence_share_pct=round(
+                        sum(vals[k] * tasks[k]["estimate_pct"] for k in known) / total,
+                        2,
+                    )
+                    if known
+                    else None,
+                )
+                write_json(out / "weight_summary.json", weight_report)
+    package = dict(
+        weights=weight_report,
+        elements=elems,
+        tasks=list(tasks.values()),
+        pred=result,
+        images={
+            f: base64.b64encode((folder / f).read_bytes()).decode() for f in result
+        },
+        gallery=gallery,
+        classes=classes,
+        model=next(iter(result.values()))["model"],
+        program=(out / "VLM_Estimate.xml").read_text(encoding="utf8")
+        if schedule
+        else None,
+    )
+    template = Path(__file__).with_name("report.html").read_text(encoding="utf8")
+    (out / "Dashboard.html").write_text(
+        template.replace(
+            "/*PAYLOAD*/",
+            json.dumps(package, ensure_ascii=False, allow_nan=False).replace(
+                "<", r"\u003c"
+            ),
+        ),
+        encoding="utf8",
+    )
+
+
+def main():
+    p = argparse.ArgumentParser(
+        description="Visual construction evidence. Pixel-only models, then spatial and schedule aggregation."
+    )
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--video", type=Path)
+    p.add_argument("--r8", type=Path, nargs=2, metavar=("CASE", "RUN"))
+    p.add_argument(
+        "--manifest", type=Path, help="Calibrated frames and surface samples"
+    )
+    p.add_argument("--classes", type=Path)
+    p.add_argument("--rules", type=Path, default=Path(__file__).with_name("rules.json"))
+    p.add_argument("--msp", type=Path)
+    p.add_argument("--field", default="UID", help="UID or an MSP task custom FieldID")
+    p.add_argument("--seconds", type=float, default=2)
+    p.add_argument("--min-gap", type=int, default=1)
+    p.add_argument("--clip", type=Path)
+    p.add_argument("--cache", type=Path, default=Path(".vision-cache"))
+    p.add_argument("--workers", type=int, default=2)
+    p.add_argument("--port", type=int, default=8189)
+    p.add_argument(
+        "--model-id",
+        required=True,
+        help="Unique model + revision identifier, part of cache key",
+    )
+    run(p.parse_args())

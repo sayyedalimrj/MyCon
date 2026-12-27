@@ -1,0 +1,48 @@
+# Vision progress
+
+CPU reference implementation for video evidence and provisional physical progress. No project names, numeric task IDs or room dimensions enter the vision prompt. Only a crop and a configurable material vocabulary go to the vision model. The adapter for the existing R8 case is separate from the video path.
+
+## Run
+
+From the repository directory with Python 3.12 on Linux x86-64 or compatible WSL2. Use a fresh output directory for each run. Allow about 3 GB for downloaded assets, additional space for frames and sufficient memory. Run one local server at a time. No GPU is required.
+
+```sh
+python -m pip install -r pipeline/vision_progress/requirements.txt
+python -m pipeline.vision_progress.local --video site.mp4 --seconds 2 --out survey
+python -m pipeline.vision_progress.local --video site.mp4 --manifest survey.json --msp plan.xml --field UID --min-gap 30 --out measured
+```
+
+The first command with video alone selects a sharp frame per time window and reports visible materials. It cannot infer world scale, hidden work or task identity. The second uses a project-provided registration. Use an undistorted video matching the calibrated frames. Frame numbers are zero-based decoded indices. A manifest contains cameras with 3x4 pinhole projection matrices P = K[R|t] mapping registered XYZ in metres to homogeneous pixels, with depth in metres. The elements array contains GUID, activity (string), material, positive quantity weight, XYZ samples on visible design faces and corresponding positive surface-area weights. Supply at least eight projectable samples per crop and multiple distinct views. Supply only geometry-supported samples or add visibility controls upstream. The projected-point depth buffer approximates occlusion. It cannot detect all obstacles. The denominator must include the complete design surface for meaningful extent. Do not crop the denominator to observed surfaces. Optional depth_m defaults to 0.08. Use --field with a custom field ID if the schedule is not keyed by task UID.
+
+```json
+{"cameras":[{"frame":0,"size":[640,480],"P":[[500,0,320,0],[0,500,240,0],[0,0,1,0]]}],"elements":[{"guid":"wall-xy","activity":"7","material":"Block","weight":1,"samples":[[0,0,3],[0.1,0,3],[0.2,0,3],[0,0.1,3],[0.1,0.1,3],[0.2,0.1,3],[0,0.2,3],[0.1,0.2,3],[0.2,0.2,3]],"area":[0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01]}]}
+```
+
+This example demonstrates the schema only. One camera cannot establish two-view support.
+
+## Replay the private R8 case
+
+```sh
+python -m pipeline.vision_progress.local --r8 case geometry --msp case/Room13_R3.xml --field 188743731 --min-gap 45 --out measured
+# Or rebuild from the two input clouds, then run the models
+python -m pip install -r pipeline/r8/requirements.txt
+python -m pipeline.r8 case rebuilt --vlm
+```
+
+The lightweight replay uses only case/mapping.csv, case/solids.json, geometry/links.json, geometry/crops, the original XML and optional schedule.csv. No reviewed labels, precomputed decisions or handwritten descriptions are loaded. The full command additionally needs the calibrated R8 input set. Geometry and camera recovery are still project-specific. R8 results do not validate other projects.
+
+## Models and policies
+
+The local launcher downloads and verifies llama.cpp b8500, Qwen2.5-VL-3B-Instruct GGUF Q4_K_M with Q8 projector and Xenova CLIP ViT-B/32 quantized ONNX. Checksums and URLs are in local.py. Respect upstream licenses. Set MYCON_WEIGHTS to override the local model directory. Network is used for model setup only. Run python -m pipeline.vision_progress with --port and --model-id for an existing compatible local llama-server aliased vision. --clip accepts a local folder with tokenizer.json and model_quantized.onnx. Cache keys include model identifier, prompt code, vocabulary and input bytes. Use a new --cache path to force fresh inference. Keep local evidence and caches private.
+
+Use --classes and --rules to extend material names without code changes. A rule maps design material to permissible visual labels. Empty lists mean that visual appearance cannot establish the layer. The primary model is Qwen. CLIP is an independent comparator and does not directly set task percentages. Prompt-like cues can be echoes. Raw predictions and a repetition flag are exported. No label or cue is guaranteed correct.
+
+A surface sample contributes when at least two distinct selected views support the expected label without a contradictory known label. The crop class is shared by projected samples, not pixel-level segmentation. Use --min-gap in frames to reduce redundant views. Unsupported samples remain in the denominator. The activity estimate weights element shares by quantity and abstains if no part has support. Percentages can be biased low by occlusion or high by misclassification or design-based smoothing. No activity is inferred complete from a single image. The sidecar schedule.csv is optional and supplies activity_id and activity_weight for a weighted evidence share.
+
+VLM_Estimate.xml is a separate provisional copy. It updates integer PhysicalPercentComplete on supported leaf tasks only. Existing duration completion, baselines, dates and unknown activities remain unchanged. Review before financial or contractual use. The original XML must not be overwritten. Open Dashboard.html locally for evidence. Re-run the command with a dated output folder for a new observation. Automated replanning of remaining durations is outside this estimator.
+
+## Tests
+
+```sh
+python -m unittest pipeline.vision_progress.test_pipeline
+```

@@ -94,6 +94,11 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("--ollama", help="local vision model tag")
     parser.add_argument("--review", type=Path)
+    parser.add_argument(
+        "--vlm",
+        action="store_true",
+        help="Fresh local Qwen + CLIP with spatial links. No review input",
+    )
     a = parser.parse_args()
     root = a.case.resolve()
     out = a.out.resolve()
@@ -109,10 +114,40 @@ def main():
             env=dict(os.environ, R8_CASE=str(root), OPENBLAS_NUM_THREADS="1"),
             check=True,
         )
-    finish(root, out, a.ollama, a.review)
+    if a.vlm:
+        if a.review or a.ollama:
+            raise ValueError("Use --vlm alone for the model-only experiment")
+        from locate import locate
+
+        viewer(root, out)
+        locate(root, out)
+        subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pipeline.vision_progress.local",
+                "--r8",
+                str(root),
+                str(out),
+                "--out",
+                str(out / "model"),
+                "--msp",
+                str(root / "Room13_R3.xml"),
+                "--field",
+                "188743731",
+                "--min-gap",
+                "45",
+                "--cache",
+                str(out.parent / ".vision-cache"),
+            ],
+            cwd=HERE.parents[1],
+            check=True,
+        )
+    else:
+        finish(root, out, a.ollama, a.review)
     for f in ["final.npz", "work.npz"]:
         (out / f).unlink()
-    print(out / "Dashboard.html")
+    print(out / ("model/Dashboard.html" if a.vlm else "Dashboard.html"))
 
 
 if __name__ == "__main__":

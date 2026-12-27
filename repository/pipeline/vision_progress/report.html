@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyCON | پایش تصویری ساخت</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f5;color:#182f39;font:14px/1.85 Tahoma,Arial}header{background:#102e36;color:white;padding:23px max(4%,calc((100% - 1350px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}strong{color:#61dec8;letter-spacing:2px}main{max-width:1390px;padding:20px;margin:auto}h1,h2,h3,p{margin:0}h1{font-size:23px}h2{font-size:17px}h3{font-size:15px}button,input,select{font:inherit;color:inherit;cursor:pointer;background:white;border:1px solid #c3d2d7;border-radius:7px;padding:6px 12px}button:hover,button:focus{border-color:#008176}header button{background:#53d9be;color:#0d3437;border:0;padding:9px 16px;font-weight:bold}header small{color:#d1dce0}#nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px}#nums div,section{border:1px solid #dfe6e8;border-radius:12px;background:white;padding:14px 18px}#nums b{display:block;color:#12695e;font: bold 24px/1.35 Tahoma}small,#nums{color:#4d646e}article{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;margin:15px 0}section{min-width:0}#list{max-height:635px;overflow:auto;margin-top:8px}#list button{border:0;border-bottom:1px solid #e8eded;border-radius:0;width:100%;display:grid;grid-template-columns:45px 1fr 100px 72px;text-align:right;align-items:center;gap:8px;padding:12px 8px}#list button.active{background:#e2f5f0;border-right:4px solid #08786d}#list button:hover{background:#edf6f6}i{display:block;background:#dce7e7;height:6px;border-radius:6px;overflow:hidden}em{display:block;height:100%;background:#16887b}#list b{text-align:left}.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}#details{padding:10px 0}#frame{background:#142834;display:block;width:100%;object-fit:contain;max-height:295px;min-height:180px;border-radius:8px;cursor:zoom-in}#thumbs{display:flex;gap:6px;overflow:auto;padding:7px 0}#thumbs button{padding:2px;flex-shrink:0}#thumbs img{width:63px;height:53px;object-fit:cover;display:block;border-radius:4px}#thumbs .active{border:2px solid #178578}#explanation{background:#f1f5f5;padding:11px;border-radius:7px}#explanation b{color:#00655b}#tag,#notes{padding:10px 12px;background:#fff2d9;color:#634709;border-radius:7px;margin:10px 0}#notes{margin-top:0}#id{font:12px monospace;overflow-wrap:anywhere}dialog{border:none;background:#102e36;border-radius:12px}dialog img{max-width:83vw;max-height:77vh;min-width:240px;display:block;margin-bottom:12px}dialog::backdrop{background:#0b1528b8}#detailSelect{max-width:100%;width:100%;margin:7px 0}#cue{font:14px/1.5 Arial;color:#3e5360;text-align:left}#title{margin-bottom:7px}.muted{color:#6b7981;font-size:12px}#search{width:160px}#review{color:#725019}#chart{background:#e4eded;border-radius:4px}footer{font-size:12px;color:#52666b}@media(max-width:850px){main{padding:10px}article{grid-template-columns:1fr}#list{max-height:295px}#list button{grid-template-columns:35px 1fr 64px 65px;font-size:13px}#nums{grid-template-columns:repeat(2,1fr)}section{padding:12px}}[hidden]{display:none!important}
+</style>
+<header><div><strong dir=ltr>MyCON　 /　 VISION</strong><h1>پایش تصویری ساخت</h1><small id="model"></small></div><button id="download" hidden>دریافت برنامهٔ برآوردی MSP</button></header>
+<main><div id="nums"></div><article>
+<section><div class="row"><h2 id="title">پیشرفت برآوردی فعالیت‌ها</h2><input placeholder="جست‌وجو…" id="search"></div>
+<p class="muted" id="intro">روی فعالیت بزنید تا شواهد هر جزء را ببینید. خط تیره یعنی شواهد کافی نیست.</p><div id="list"></div></section>
+<section><h2 id="choice"></h2><div id="period" class="muted"></div><select id="detailSelect" aria-label="انتخاب جزء"></select>
+<div id="id" dir="ltr"></div><div id="details"></div><div id="photo"><img alt="شاهد تصویری" id="frame"><div id="thumbs"></div><div id="explanation"><b id="label"></b><div id="cue" dir="ltr"></div><div id="comparison"></div><div class="muted" id="fname"></div></div></div></section></article>
+<div id="notes"></div><footer>توصیف تصویر خروجی مدل است و می‌تواند نادرست باشد. توافق دو مدل، جای اندازه‌گیری یا تأیید کارگاه را نمی‌گیرد.</footer></main>
+<dialog id="zoom"><img alt="بزرگ‌نمایی شاهد" id="large"><button onclick="this.parentNode.close()">بستن</button></dialog>
+<script>
+const data=/*PAYLOAD*/;
+const $=s=>document.getElementById(s),fmt=n=>n.toLocaleString('fa-IR',{maximumFractionDigits:2}),pct=n=>n==null?'—':fmt(n)+'٪',node=(name,t)=>{const a=document.createElement(name);a.textContent=t;return a};
+const spatial=data.tasks.length>0,files=Object.keys(data.pred),translate=k=>data.classes[k]?.[0]||k;
+$('model').textContent=data.model;
+function stat(title,value){let b=node('div',title);b.append(node('b',value));$('nums').append(b)}
+stat('تصویر تحلیل‌شده',fmt(files.length));
+if(spatial){
+ stat('اجزای مدل',fmt(data.elements.length));stat('فعالیت دارای برآورد',fmt(data.tasks.filter(x=>x.estimate_pct!=null).length)+' از '+fmt(data.tasks.length));stat('اجزای بدون تصویر',fmt(data.elements.filter(x=>!x.views).length))
+ $('notes').textContent='برآورد آزمایشی بر پایهٔ سهم سطحی است که در دست‌کم دو نما شاهد هم‌خوان دارد. شواهد متناقض حذف شده‌اند. جزء فاقد شاهد به سهم اثبات‌شده اضافه نمی‌شود. سطح‌های پنهان ممکن است اجرا شده باشند. این عدد تأیید کارگاهی نیست.'
+}else{
+ $('title').textContent='فریم‌های منتخب فیلم';$('detailSelect').hidden=true;$('intro').textContent='انتخاب بر اساس وضوح و زمان فیلم';$('notes').textContent='فیلم بدون پیوند هندسی با مدل و برنامه تحلیل شد. محاسبهٔ پیشرفت اجزا به این پیوند نیاز دارد.';stat('برچسب‌های متفاوت',fmt(new Set(files.map(x=>data.pred[x].label)).size))
+}
+if(data.weights){
+ stat('وزن فعالیت‌های دارای برآورد',pct(data.weights.identified_weight_pct));
+ stat('سهم وزنی دارای شاهد',pct(data.weights.evidence_share_pct));
+ $('notes').textContent+=' سهم وزنی، جمع حاصل‌ضرب درصد شواهد در وزن برنامه است و پیشرفت قطعی کل پروژه را نشان نمی‌دهد.'
+}
+const paired=files.filter(f=>data.pred[f].clip);if(paired.length)stat('توافق دو مدل',pct(100*paired.filter(f=>data.pred[f].clip.label===data.pred[f].label).length/paired.length));
+const status={unseen:'تصویر قابل استفاده پیدا نشد',unresolved:'شاهد تکرارشده کافی نیست',requires_inspection:'جنس یا لایهٔ طراحی از نما قابل تأیید نیست',extensive:'شواهد گسترده',partial:'شواهد جزئی',mixed:'شواهد متناقض',different_surface:'سطح مشاهده‌شده با هدف متفاوت است'};
+function show(file,btn){let r=data.pred[file];$('frame').src='data:image/jpeg;base64,'+data.images[file];$('label').textContent='تشخیص مدل · '+translate(r.label);$('cue').textContent=r.cue;$('comparison').textContent=r.clip?'CLIP · '+translate(r.clip.label)+(r.label===r.clip.label?'　✓ توافق':'　اختلاف دو مدل'):'';
+ $('fname').textContent=file;for(let b of $('thumbs').children)b.classList.toggle('active',b===btn)}
+function photos(fs){$('photo').hidden=!fs.length;$('thumbs').replaceChildren();for(const f of fs){let b=node('button',''),im=new Image();im.src='data:image/jpeg;base64,'+data.images[f];im.alt=f;b.append(im);b.onclick=()=>show(f,b);$('thumbs').append(b)}if(fs.length)$('thumbs').firstChild.click()}
+function pick(e){$('id').textContent=e.guid;$('details').textContent=status[e.status]+' · '+fmt(e.views)+' نما · پوشش دو نما '+pct(e.two_view_pct)+' · سهم دارای شواهد '+pct(e.estimate_pct);let reason=node('div',e.observed?'آنچه مدل دیده است · '+e.observed:'');reason.className='muted';$('details').append(reason);if(e.estimate_pct!=null)$('details').append(node('small','سهم با پشتیبانی تکمیلی CLIP · '+pct(e.corroborated_pct)));photos(e.files)}
+function select(a,b){for(let q of $('list').children)q.classList.toggle('active',q===b);
+ if(!spatial){$('choice').textContent='ثانیهٔ '+fmt(a.seconds);photos([a.file]);return}
+ $('choice').textContent=a.name||a.activity;
+ $('period').textContent=(a.start? a.start+'  تا  '+a.finish+'  ·  ':'')+fmt(a.with_evidence)+' جزء دارای شواهد از '+fmt(a.parts)+' · مقدار MSP '+pct(a.xml_value);
+ const es=data.elements.filter(e=>e.activity===a.activity).sort((a,b)=>b.views-a.views);$('detailSelect').replaceChildren();
+ es.forEach((e,i)=>$('detailSelect').append(new Option('جزء '+fmt(i+1)+' · '+e.design+' · '+pct(e.estimate_pct),i)));
+ $('detailSelect').onchange=()=>pick(es[$('detailSelect').selectedIndex]);pick(es[0])
+}
+function draw(){let list=$('list');list.replaceChildren();let first=null;
+ for(const a of spatial?data.tasks:data.gallery){let text=spatial?a.name||a.activity:translate(data.pred[a.file].label);
+ if(!(text+' '+(a.activity||a.file)).toLowerCase().includes($('search').value.toLowerCase()))continue;
+ let b=node('button',''),bar=node('i',''),fill=node('em','');fill.style.width=(a.estimate_pct||0)+'%';bar.append(fill);b.append(node('small',a.activity||fmt(a.frame)),node('span',text),bar,node('b',spatial?pct(a.estimate_pct):fmt(a.seconds)+' ث'));b.onclick=()=>select(a,b);list.append(b);if(!first&&(!spatial||a.estimate_pct!=null))first=b}
+ (first||list.firstChild)?.click()}
+$('search').oninput=draw;$('frame').onclick=()=>{$('large').src=$('frame').src;$('zoom').showModal()};
+if(data.program){$('download').hidden=false;$('download').onclick=()=>{let a=node('a','');a.href=URL.createObjectURL(new Blob([data.program],{type:'application/xml'}));a.download='VLM_Estimate.xml';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500)}}draw();
+</script></html>
