@@ -13,21 +13,34 @@ HERE = Path(__file__).resolve().parent
 def finish(root, out, model=None, review=None):
     viewer(root, out)
     plans, elements, maps = run(root, out, True)
-    evidence = inspect(root, out, model)
+    spatial = (root / "poses.json").is_file()
+    if spatial:
+        from locate import assess
+
+        evidence = assess(root, out, model)
+        for elem in elements:
+            elem.update(evidence["elements"][elem["ifc_global_id"]])
+        write(out / "elements.csv", elements)
+    else:
+        evidence = inspect(root, out, model)
     reg = json.loads((out / "registration.json").read_text())
     evidence["control"] = reg["control_pass"]
     checks = {}
     for row in plans:
         key = row["activity_id"]
         v = estimate(key, evidence["observations"].get(key, []), row["near_100mm_pct"])
+        if spatial:
+            row.update(evidence["summary"][key])
+            v = row["supported_pct"]
         row["screen_pct"] = v
         row["delta_pp"] = round(row["near_100mm_pct"] - row["raw_100mm_pct"], 2)
         checks[key] = v
     write(out / "activities.csv", plans)
-    dashboard(out, plans, elements, maps, evidence, True)
     from review import screening
 
     screening(root, checks, out / "Room13_R8_Screening.xml")
+    evidence["xml"] = (out / "Room13_R8_Screening.xml").read_text(encoding="utf-8")
+    dashboard(out, plans, elements, maps, evidence, True)
     if review:
         export(
             root, json.loads(review.read_text(encoding="utf-8")), out / "Reviewed.xml"
@@ -44,6 +57,8 @@ def finish(root, out, model=None, review=None):
         root / "drawing.json",
         root / "anchor_points.csv",
         root / "frame_index.csv",
+        root / "poses.json",
+        root / "crop_reviews.json",
     ]:
         if f.is_file():
             manifest[f.name] = hashlib.sha256(f.read_bytes()).hexdigest()
@@ -67,6 +82,8 @@ def finish(root, out, model=None, review=None):
             "Dashboard.html",
         ]:
             z.write(out / name, name)
+        if spatial:
+            z.write(out / "links.json", "links.json")
         if review:
             z.write(out / "Reviewed.xml", "Reviewed.xml")
 

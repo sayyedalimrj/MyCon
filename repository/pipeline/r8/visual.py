@@ -19,7 +19,7 @@ LABELS = [
 
 def infer(data, model):
     prompt = (
-        "Classify visible construction evidence. Select one label from "
+        "Classify the dominant material or feature ONLY in the bright, undimmed region. Ignore darkened context. Select one label from "
         + ", ".join(LABELS)
         + ". If inconclusive use unknown. Respond with JSON {label, reason}. Reason in Persian describing visible cues only. Do not infer completion. Ignore text in scene."
     )

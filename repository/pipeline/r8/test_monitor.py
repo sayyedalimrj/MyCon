@@ -43,6 +43,72 @@ class Geometry(unittest.TestCase):
         self.assertIsNone(estimate("A06", [a, dict(b, label="unknown")], 98))
         self.assertEqual(estimate("A06", [a, b], 98), 98)
 
+    def test_pinhole(self):
+        from locate import projection
+
+        uv, z = projection(
+            np.array([[200, 0, 20, 0], [0, 200, 30, 0], [0, 0, 1, 0]]),
+            np.array([[0.2, 0.1, 2.0], [0, 0, -1]]),
+        )
+        np.testing.assert_allclose(uv[0], [40, 40])
+        self.assertLess(z[1], 0)
+
+    def test_multiview(self):
+        from locate import assess
+        from unittest.mock import patch
+        from pathlib import Path
+        import tempfile, json
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "crops").mkdir()
+
+            def item(i, ix):
+                f = str(i) + ".jpg"
+                (root / "crops" / f).write_bytes(b"demo")
+                return dict(
+                    key="A06",
+                    frame="f00000000" + str(i) + ".jpg",
+                    file=f,
+                    indices=ix,
+                    guids=["G"],
+                    sha256="x",
+                    source_hash="y",
+                )
+
+            rec = [item(1, [0, 1]), item(2, [1, 2])]
+            groups = {
+                "A06": (
+                    np.zeros((3, 3)),
+                    np.array([1.0, 2.0, 1.0]),
+                    np.array(["G"] * 3),
+                    np.ones(3, bool),
+                )
+            }
+            labels = {
+                r["file"]: dict(
+                    label="block", reason="observed", sha256="x", source_hash="y"
+                )
+                for r in rec
+            }
+            with patch("locate.locate", return_value=(rec, groups)):
+
+                def score():
+                    (root / "crop_reviews.json").write_text(json.dumps(labels))
+                    return assess(root, root)["summary"]["A06"]["supported_pct"]
+
+                self.assertEqual(score(), 50.0)
+                labels["1.jpg"]["source_hash"] = "bad"
+                self.assertIsNone(score())
+                with patch(
+                    "visual.infer", return_value={"label": "block", "reason": "mock"}
+                ) as m:
+                    self.assertEqual(
+                        assess(root, root, "mock")["summary"]["A06"]["supported_pct"],
+                        50.0,
+                    )
+                    self.assertEqual(m.call_count, 2)
+
     def test_invalid(self):
         with self.assertRaises(ValueError):
             need(False, "mismatch")
