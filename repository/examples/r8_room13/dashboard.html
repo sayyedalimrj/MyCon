@@ -1,0 +1,61 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پایش اتاق ۱۳ | MyCON R8</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:3vw;background:#f1f4f5;color:#142e38;font:15px/1.9 Tahoma,Arial}header,.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}header{background:#102e39;color:white;padding:22px;border-radius:12px}h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:18px}strong{color:#69decb;letter-spacing:2px}section{margin-top:16px;background:white;border-radius:12px;padding:20px;overflow:auto}#walls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:16px 0}canvas{width:100%;display:block;background:#f5f7f8}table{width:100%;white-space:nowrap;border-collapse:collapse;font-size:14px}td,th{text-align:right;border-bottom:1px solid #e6eaed;padding:8px}th{background:#edf3f4}small{color:#506873}button,input,select{font:inherit;border:1px solid #adc3c7;border-radius:6px;padding:3px 7px;background:white}button{background:#116765;color:white;cursor:pointer}input[type=number]{width:75px}b{color:#006a67}#stat{font-size:17px;font-weight:bold}td i{display:block;height:4px;background:#15877f}summary{cursor:pointer}#warn{color:#9e4117} @media print{body{padding:0}button{display:none}section{break-inside:avoid}td,th{padding:2px}}
+</style>
+<header><div><h1>پایش ساخت اتاق ۱۳</h1>برداشت دو بخشی · تحلیل پیش از اصلاح هندسی</div><strong dir="ltr">MyCON / R8</strong></header>
+<section><div class="row"><h2>پوشش دیوارها در فاصلهٔ ۱۰ سانتی‌متر</h2><small>سبز تیره · هر دو بخش　 فیروزه‌ای · یک بخش　 نارنجی · فاقد شاهد نزدیک</small></div>
+<div id="walls"></div><p>سفید نشان‌دهندهٔ خارج از سطح بلوک یا بازشو است. نزدیکی نقاط، نوع مصالح یا درصد اجرای دیوار را اثبات نمی‌کند.</p></section>
+<section><div class="row"><h2>برنامه و پیشرفت وزنی</h2><label>پایان روز <input type="date" id="day" value="2026-10-13"></label><button id="save">ذخیرهٔ ارزیابی JSON</button><button id="restore">بازخوانی ارزیابی</button><input id="file" type="file" hidden accept=".json"></div>
+<small>سناریوی آزمایشی SIM-R1 · تاریخ نمونه قابل تغییر است. برای هر فعالیت، درصد تجمعی تأییدشده در روز انتخابی را وارد کنید. خانهٔ خالی یعنی نامعلوم. پیش از تغییر تاریخ یا بستن صفحه ارزیابی را ذخیره کنید.</small>
+<div id="stat"></div><div id="warn"></div>
+<label>آستانهٔ پوشش <select id="threshold"><option>50</option><option selected>100</option><option>150</option></select> میلی‌متر</label>
+<table><thead><tr><th>کد</th><th>فعالیت</th><th>وزن</th><th>شروع تا پایان</th><th>برنامه</th><th>پوشش</th><th>تأیید ٪</th><th>اختلاف واحد درصد</th></tr></thead><tbody id="tasks"></tbody></table>
+<small>مقدار برنامه با توزیع خطی وزن در روزهای تقویمی هر فعالیت محاسبه می‌شود. بازهٔ پیشرفت، حدود ممکن با فرض صفر تا صد برای موارد نامعلوم است.</small></section>
+<section><details><summary>ردیابی اجزای IFC و مصالح طراحی</summary><table><thead><tr><th>کد</th><th>IFC GlobalId</th><th>مصالح طرح</th><th>نمونه‌ها</th><th>۵۰ میلی‌متر</th><th>۱۰۰ میلی‌متر</th><th>۱۵۰ میلی‌متر</th></tr></thead><tbody id="parts"></tbody></table></details></section>
+<script>
+const [plans,items,points]=/*DATA*/;
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('fa-IR',{maximumFractionDigits:2}),pct=n=>fmt(n)+'٪';
+const cell=(tr,s)=>{let c=tr.insertCell();c.textContent=s;return c};
+for(const a of plans.slice(5,9)){
+ const div=document.createElement('div'),c=document.createElement('canvas');c.width=440;c.height=340;
+ div.textContent=a.name+' · '+pct(a.near_100mm_pct);div.append(c);$('walls').append(div);
+ const ctx=c.getContext('2d');
+ for(const [k,x,y,z,n] of points)if(k===a.activity_id){
+ let u=({A06:y,A07:x,A08:4.105-y,A09:2.9-x})[k];
+ ctx.fillStyle=['#e3a464','#63c7ba','#11615d'][n];ctx.fillRect(10+100*u-2.6,330-z*100-2.6,5.2,5.2)
+ }}
+for(const a of items){
+ let tr=$('parts').insertRow();for(const v of [a.activity_id,a.ifc_global_id,a.material_design,a.samples,...[50,100,150].map(n=>pct(a['near_'+n+'mm_pct']))])cell(tr,v)
+}
+const rows=plans.map(a=>{
+ let tr=$('tasks').insertRow();for(let v of [a.activity_id,a.name,pct(a.weight),a.start.slice(5)+' / '+a.finish.slice(5)])cell(tr,v);
+ let plan=cell(tr,''),cov=cell(tr,''),input=document.createElement('input');Object.assign(input,{type:'number',min:0,max:100,step:'any',placeholder:'—'});input.oninput=update;cell(tr,'').append(input);
+ return {a,plan,cov,input,diff:cell(tr,'')}
+});
+function update(){
+ let total=0,actual=0,missing=0,bad=false;
+ for(const {a,plan,cov,input,diff} of rows){
+ let f=Math.max(0,Math.min(1,(Date.parse($('day').value)-Date.parse(a.start)+86400000)/(Date.parse(a.finish)-Date.parse(a.start)+86400000)));
+ total+=a.weight*f;plan.textContent=pct(f*100);
+ let v=a['near_'+$('threshold').value+'mm_pct'];cov.textContent=pct(v);let bar=document.createElement('i');bar.style.width=v+'%';cov.append(bar);
+ bad ||= !input.validity.valid;
+ if(input.value===''){missing+=a.weight;diff.textContent='—'}else{actual+=a.weight*input.valueAsNumber/100;diff.textContent=fmt(input.valueAsNumber-f*100)}
+ }
+ bad ||= !$('day').value;
+ $('save').disabled=bad;
+ $('stat').textContent=bad?'تاریخ و درصدهای صفر تا صد را بررسی کنید.':'برنامه '+pct(total)+'　 |　'+(missing?'بازهٔ ممکن '+pct(actual)+' تا '+pct(actual+missing)+'　 |　 وزن نامعلوم '+pct(missing):'پیشرفت '+pct(actual)+'　 |　 اختلاف '+fmt(actual-total)+' واحد درصد')
+}
+$('threshold').onchange=update;
+$('day').onchange=()=>{for(const r of rows)r.input.value='';update()};
+$('save').onclick=()=>{
+ let a=document.createElement('a');a.download='R8-'+$('day').value+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({baseline:'SIM-R1',date:$('day').value,percent:Object.fromEntries(rows.map(r=>[r.a.activity_id,r.input.value===''?null:r.input.valueAsNumber]))},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+};
+$('restore').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{
+ let v=JSON.parse(await e.target.files[0].text()),d=$('day').cloneNode();d.value=v.date;
+ if(v.baseline!=='SIM-R1'||!d.value||!rows.every(r=>{let n=v.percent[r.a.activity_id];return n===null||(Number.isFinite(n)&&n>=0&&n<=100)}))throw Error();
+ $('day').value=d.value;for(const r of rows)r.input.value=v.percent[r.a.activity_id]??'';$('warn').textContent='';update()
+ }catch{$('warn').textContent='پروندهٔ ارزیابی نامعتبر است.'}finally{e.target.value=''}};
+update()
+</script></html>
