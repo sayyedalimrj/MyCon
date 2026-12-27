@@ -3,9 +3,12 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:3vw;background:#f1f4f5;color:#142e38;font:15px/1.9 Tahoma,Arial}header,.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}header{background:#102e39;color:white;padding:22px;border-radius:12px}h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:18px}strong{color:#69decb;letter-spacing:2px}section{margin-top:16px;background:white;border-radius:12px;padding:20px;overflow:auto}#walls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:16px 0}canvas{width:100%;display:block;background:#f5f7f8}table{width:100%;white-space:nowrap;border-collapse:collapse;font-size:14px}td,th{text-align:right;border-bottom:1px solid #e6eaed;padding:8px}th{background:#edf3f4}small{color:#506873}button,input,select{font:inherit;border:1px solid #adc3c7;border-radius:6px;padding:3px 7px;background:white}button{background:#116765;color:white;cursor:pointer}input[type=number]{width:75px}b{color:#006a67}#stat{font-size:17px;font-weight:bold}td i{display:block;height:4px;background:#15877f}summary{cursor:pointer}#warn{color:#9e4117} @media print{body{padding:0}button{display:none}section{break-inside:avoid}td,th{padding:2px}}
 </style>
-<header><div><h1>پایش ساخت اتاق ۱۳</h1>برداشت دو بخشی · تحلیل پیش از اصلاح هندسی</div><strong dir="ltr">MyCON / R8</strong></header>
+<header><div><h1>پایش ساخت اتاق ۱۳</h1>برداشت دو بخشی · <span id="method"></span></div><strong dir="ltr">MyCON / R8</strong></header>
 <section><div class="row"><h2>پوشش دیوارها در فاصلهٔ ۱۰ سانتی‌متر</h2><small>سبز تیره · هر دو بخش　 فیروزه‌ای · یک بخش　 نارنجی · فاقد شاهد نزدیک</small></div>
 <div id="walls"></div><p>سفید نشان‌دهندهٔ خارج از سطح بلوک یا بازشو است. نزدیکی نقاط، نوع مصالح یا درصد اجرای دیوار را اثبات نمی‌کند.</p></section>
+<section id="vision"><h2>شواهد تصویری و اثر صاف‌سازی</h2>
+<p id="source"></p><small>پیشنهاد فقط برای بلوک و عرشه در صورت توافق دست‌کم دو تصویر محاسبه می‌شود. عدد پیشنهادی همان پوشش اصلاح‌شده در آستانهٔ ۱۰ سانتی‌متر است و درصد تأییدشدهٔ اجرا نیست. نسبت دادن تصویر به فعالیت در این برداشت دستی است.</small>
+<div id="cards"></div></section>
 <section><div class="row"><h2>برنامه و پیشرفت وزنی</h2><label>پایان روز <input type="date" id="day" value="2026-10-13"></label><button id="save">ذخیرهٔ ارزیابی JSON</button><button id="restore">بازخوانی ارزیابی</button><input id="file" type="file" hidden accept=".json"></div>
 <small>سناریوی آزمایشی SIM-R1 · تاریخ نمونه قابل تغییر است. برای هر فعالیت، درصد تجمعی تأییدشده در روز انتخابی را وارد کنید. خانهٔ خالی یعنی نامعلوم. پیش از تغییر تاریخ یا بستن صفحه ارزیابی را ذخیره کنید.</small>
 <div id="stat"></div><div id="warn"></div>
@@ -14,8 +17,21 @@
 <small>مقدار برنامه با توزیع خطی وزن در روزهای تقویمی هر فعالیت محاسبه می‌شود. بازهٔ پیشرفت، حدود ممکن با فرض صفر تا صد برای موارد نامعلوم است.</small></section>
 <section><details><summary>ردیابی اجزای IFC و مصالح طراحی</summary><table><thead><tr><th>کد</th><th>IFC GlobalId</th><th>مصالح طرح</th><th>نمونه‌ها</th><th>۵۰ میلی‌متر</th><th>۱۰۰ میلی‌متر</th><th>۱۵۰ میلی‌متر</th></tr></thead><tbody id="parts"></tbody></table></details></section>
 <script>
-const [plans,items,points]=/*DATA*/;
+const [plans,items,points,ev,prepared]=/*DATA*/;
 const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('fa-IR',{maximumFractionDigits:2}),pct=n=>fmt(n)+'٪';
+$('method').textContent=prepared?'تحلیل پیش‌فرض پس از صاف‌سازی':'تحلیل قبل از صاف‌سازی';
+if(!ev.observations)$('vision').hidden=true;
+else{
+ $('source').textContent=(ev.control?'کنترل نقاط مرجع قبول شد':'مقیاس بدون کنترل مستقل')+' · '+(ev.source==='cached visual review'?'بررسی ذخیره‌شدهٔ فریم‌ها':'مدل محلی '+ev.source)
+ for(const a of plans){
+  let box=document.createElement('details'),head=document.createElement('summary');box.style.padding='9px';box.style.borderBottom='1px solid #dae5e7';
+  head.textContent=a.activity_id+' · '+a.name+'　 |　 قبل '+pct(a.raw_100mm_pct)+'　 بعد '+pct(a.near_100mm_pct)+'　 |　 پیشنهاد '+(a.screen_pct==null?'نامشخص':pct(a.screen_pct));box.append(head)
+  for(const obs of ev.observations[a.activity_id]||[]){
+   let row=document.createElement('div'),image=document.createElement('img'),txt=document.createElement('p');row.style.cssText='display:flex;align-items:center;gap:14px;padding:8px';image.width=150;image.loading='lazy';image.src='data:image/jpeg;base64,'+ev.images[obs.file];txt.textContent=fmt(obs.seconds)+' ثانیه · '+obs.label+' — '+obs.reason;row.append(image,txt);box.append(row)
+  }
+  $('cards').append(box)
+ }
+}
 const cell=(tr,s)=>{let c=tr.insertCell();c.textContent=s;return c};
 for(const a of plans.slice(5,9)){
  const div=document.createElement('div'),c=document.createElement('canvas');c.width=440;c.height=340;
