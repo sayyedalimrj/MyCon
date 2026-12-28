@@ -99,3 +99,28 @@ python -m unittest pipeline.vision_progress.test_pipeline pipeline.vision_progre
 The time arm repeats temporal retrieval. The disjoint arm additionally removes each candidate sharing any linked GUID with that query. Review per-query exclusions, examples and counts in ablation.csv. Available means at least one permissible reference had the query's reviewed label. Absent classes and empty candidate pools remain in the denominator. Macro F1 averages over classes present in the review, including unknown. This is a same-recording retrieval experiment with potentially correlated scenes, not an external validation, and no predictions from this comparison feed MSP.
 
 The protocol distinguishes visible evidence from acceptance following the research direction of ISARC 2026 (doi:10.22260/ISARC2026/0106). The AI and BIM integration itself has prior art (doi:10.1016/j.autcon.2026.106783). Future checks should compare full frames against local visual evidence (arXiv:2607.05859) and separate localization benchmarking (arXiv:2607.06464) from validation of actual installed quantities. The GUID exclusion test is a project-specific experimental design, not a replication of those papers.
+
+## Dense surface evidence
+
+The pixel modules accept project inputs, not fixed wall dimensions, activity IDs or room-specific material classes. Supply rectified video, registered world-metre cameras, a manifest with **non-overlapping billable surface samples** and a registered observed XYZ float array (NumPy .npy, N by 3) before snapping to design surfaces. Do not equate all sides of a closed mesh with billable area. Include relevant occluders. Use stable IDs and an appropriate sample spacing. For quantities measured in length, volume or units, the visible surface fraction is only diagnostic.
+
+Install pixel-requirements.txt. Use the DINOv2-small ONNX encoder from https://huggingface.co/Xenova/dinov2-small/resolve/c2bb04a51fab207c420665f1946016107bffc701/onnx/model.onnx (SHA-256 83141175ec78b4ff9a2bb58a4c7c264ba0054d1c2e122e5a8114b79a8d4179ea). No models or site images are committed.
+
+A regions file contains size [annotation width, height], frame (PNG name to zero-based frame number), train and test dictionaries. Each dictionary maps filenames to arrays of [class, left, top, right, bottom] rectangles with exclusive right and bottom edges. Provide at least two training classes per retained split, enough training images separated from queries and representative negative examples. Test boxes may be empty for inference. Provide held-out annotations for evaluation. Each camera must refer to a test frame. Do not reuse the same survey as independent validation. Material rules map IFC material names to positive appearance labels. The unknown class is reserved for abstention.
+
+```sh
+python -m pip install -r pipeline/vision_progress/pixel-requirements.txt
+python -m pipeline.vision_progress.pixel_input --video site.mp4 --manifest survey.json --raw scan.npy --regions regions.json --rules rules.json --out prepared
+python -m pipeline.vision_progress.pixel --images prepared/images --surface prepared/surface.json --regions regions.json --model model.onnx --cache feature_cache --out pixel_run --gap 90 --min-gap 45 --threshold 0.55
+```
+
+DINO patch descriptors from overlapping square tiles are combined with colour features and a class-balanced logistic classifier. The classifier is fitted per reference split. This is weakly supervised segmentation, not a sensor measurement. Test boxes are used only for evaluation. The mask PNG stores indices into evaluation.json labels. Cache files are keyed by encoder and source hashes. Review frames.csv for the exact training images. Gap units are decoded frame indices. Separate temporal windows cannot guarantee different viewpoints.
+
+Each GUID sample contributes its own area once when at least the requested number of separated observations agree with the material rule, none explicitly contradict it, and its nearest pre-snap scan distance passes the gate. Unknown predictions never add support. The area denominator retains unobserved samples. Empty percentages are unavailable. A missing percentage is not zero completion. The built-in three distance gates and three view counts are sensitivity tests, not prescribed site tolerances. The nearest-distance filter cannot remove bias already introduced by selection or alignment. No contractual progress is published by this module.
+
+For matched evidence only, compare the crop-level methods at identical area weights and geometric gates. Supply the same crop IDs and frame numbers as the sensitivity run. The pixel prediction per crop is the modal class of projected samples, including unknown. The paired percentile bootstrap resamples source frames, not individual pixels, with 10,000 draws and seed 42. The interval is descriptive because adjacent frames and shared training sets are correlated.
+
+```sh
+python -m pipeline.vision_progress.pixel_eval --out pixel_run --surface prepared/surface.json --comparison experiment/ablation.csv --min-gap 45
+python -m unittest pipeline.vision_progress.test_pipeline pipeline.vision_progress.test_sensitivity pipeline.vision_progress.test_pixel
+```

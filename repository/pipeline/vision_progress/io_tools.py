@@ -67,7 +67,7 @@ def frames(video, out, interval=2):
     return rows
 
 
-def project(video, manifest, out, step=2):
+def project(video, manifest, out, step=2, include_uv=False):
     """Each camera projects BIM XYZ directly into the decoded, undistorted video."""
     config = json.loads(manifest.read_text(encoding="utf-8"))
     c = cv2.VideoCapture(str(video))
@@ -161,6 +161,8 @@ def project(video, manifest, out, step=2):
             records.append(
                 dict(file=name, frame=index, guid=el["guid"], idx=idx.tolist())
             )
+            if include_uv:
+                records[-1]["uv"] = uv.tolist()
     c.release()
     if cameras:
         raise ValueError("Calibrated frames missing from input")

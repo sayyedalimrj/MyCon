@@ -231,6 +231,9 @@ class General(unittest.TestCase):
         m, links = project(video, p, self.base)
         self.assertEqual(len(links), 2)
         self.assertEqual(len(links[0]["idx"]), 49)
+        _, dense = project(video, p, self.base, include_uv=True)
+        self.assertEqual(len(dense[0]["uv"]), 49)
+        self.assertNotIn("uv", links[0])
 
 
 if __name__ == "__main__":
