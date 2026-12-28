@@ -124,3 +124,9 @@ For matched evidence only, compare the crop-level methods at identical area weig
 python -m pipeline.vision_progress.pixel_eval --out pixel_run --surface prepared/surface.json --comparison experiment/ablation.csv --min-gap 45
 python -m unittest pipeline.vision_progress.test_pipeline pipeline.vision_progress.test_sensitivity pipeline.vision_progress.test_pixel
 ```
+
+Build a private offline dashboard for any pixel run using the source frames, mask indices and surface sensitivity table. The dashboard embeds imagery. Keep the output private.
+
+```sh
+python -m pipeline.vision_progress.pixel_report --run pixel_run --images prepared/images --dest pixel_report.html
+```
