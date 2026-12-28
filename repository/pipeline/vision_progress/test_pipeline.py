@@ -83,6 +83,72 @@ class General(unittest.TestCase):
         msp(p, s, self.calc()[1], "UID")
         self.assertEqual(ET.parse(s).findtext(".//{*}PhysicalPercentComplete"), "8")
 
+    def test_temporal_split(self):
+        from .benchmark import folds
+
+        frames = [0, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90]
+        hashes = list(range(len(frames)))
+        hashes[-1] = hashes[0]
+        sources = frames.copy()
+        sources[2] = sources[-2]
+        used = []
+        for train, test in folds(frames, hashes, sources, 11):
+            used.extend(test)
+            for i in train:
+                for j in test:
+                    self.assertGreater(abs(frames[i] - frames[j]), 11)
+                    self.assertNotEqual(hashes[i], hashes[j])
+                    self.assertNotEqual(sources[i], sources[j])
+        self.assertEqual(sorted(used), list(range(len(frames))))
+
+    def test_independent_checks(self):
+        from .control import control
+
+        p = self.base / "control.json"
+        points = np.array([[0, 0, 0], [1, 0, 0], [0, 2, 0]])
+        self.assertFalse(control(None)["passed"])
+        for shift in (0.01, 0.2):
+            p.write_text(
+                json.dumps(
+                    dict(
+                        independent=True,
+                        tolerance_m=0.05,
+                        registered_m=(points + [shift, 0, 0]).tolist(),
+                        surveyed_m=points.tolist(),
+                    )
+                )
+            )
+            self.assertEqual(control(p)["passed"], shift < 0.05)
+            self.assertAlmostEqual(control(p)["rmse_m"], shift)
+        p.write_text(p.read_text().replace("true", "false"))
+        with self.assertRaises(ValueError):
+            control(p)
+
+    def test_joint(self):
+        for r in self.pred.values():
+            r.update(clip={"label": "pipe"}, descriptive={"label": "pipe"})
+        self.assertEqual(self.calc()[1]["build"]["joint_pct"], 50)
+        self.pred["y"]["clip"]["label"] = "wire"
+        self.assertIsNone(self.calc()[1]["build"]["joint_pct"])
+
+    def test_controlled_copy(self):
+        p = self.base / "in.xml"
+        s = self.base / "out.xml"
+        p.write_text(
+            '<Project xmlns="http://schemas.microsoft.com/project"><Tasks><Task><UID>build</UID><PhysicalPercentComplete>25</PhysicalPercentComplete></Task></Tasks></Project>'
+        )
+        for passed, share, expected in [
+            (False, 90, 25),
+            (True, None, 25),
+            (True, 20, 25),
+            (True, 63, 63),
+        ]:
+            tasks = {"build": dict(estimate_pct=90, joint_pct=share)}
+            msp(p, s, tasks, "UID", dict(passed=passed))
+            self.assertEqual(
+                int(ET.parse(s).findtext(".//{*}PhysicalPercentComplete")), expected
+            )
+
     def test_prompts(self):
         from .runner import join_passes
 

@@ -70,4 +70,19 @@ When CLIP runs, activities.csv also contains clip_pct (same geometric estimator 
 
 ### Prompt sensitivity
 
-Add `--compare-prompts` to run a second pass over exactly the same bytes. In this mode the primary task estimate and XML use the original definition-guided Qwen classification. The description-first run is reported separately in description_first_pct, frame_results.csv and predictions.json. Without this flag the default remains description-first alone. No pass sees the design material, the time plan, predicted labels from another pass or site-specific examples. Header labels can be ambiguous and descriptions may repeat the supplied class definitions. Differences are a sensitivity check, not independent validation. This mode roughly doubles VLM inference cost.
+Add `--compare-prompts` to run a second pass over exactly the same bytes. In this mode the primary task estimate and exploratory XML use the original definition-guided Qwen classification. The description-first run is reported separately in description_first_pct, frame_results.csv and predictions.json. Without this flag the default remains description-first alone. No pass sees the design material, the time plan, predicted labels from another pass or site-specific examples. Header labels can be ambiguous and descriptions may repeat the supplied class definitions. Differences are a sensitivity check, not independent validation. This mode roughly doubles VLM inference cost.
+
+## Controlled publication and comparison
+
+The runner generates two separate provisional MSP files. VLM_Exploratory.xml shows the primary model alone. VLM_Estimate.xml, linked from the dashboard, applies a conservative policy. By default no physical percentage is changed without independent metric checks. Run with both --compare-prompts and CLIP for this path. The same surface sample must match the target with both prompts and CLIP in at least two selected views, with no known contradictory classification. No reduction of prior progress is permitted. These are engineering heuristics, not measured construction completion. The two Qwen prompts are correlated. Single-crop labels can still be wrong across many samples.
+
+Use --checks with a project-specific JSON object containing independent (true), surveyed_m and registered_m (corresponding arrays of XYZ in metres), and tolerance_m (positive maximum Euclidean error specified for that project). Supply at least three non-collinear check points excluded from alignment, in the same coordinate system. The check computes residuals without refitting. Users must establish independence, coordinate quality and adequate spatial spread externally. A passing result cannot establish correctness of camera calibration or classification.
+
+Optional same-video evaluation and model-free replay:
+
+```sh
+python -m pipeline.vision_progress.benchmark --run measured --crops geometry/crops --reviews reviews.json --aliases labels.json --weights ~/.cache/mycon-vision --gap 90 --out evaluation
+python -m pipeline.vision_progress.replay --run measured --crops geometry/crops --out audited --msp original.xml --field UID --comparison evaluation/comparison.csv
+```
+
+Use a calibrated dual-prompt run with CLIP. Replace the crops directory with measured/frames for projected videos. Reviews are a JSON map from crop file to label, sha256 and source_hash (full original frame SHA-256). Supply an explicit JSON mapping from review labels to vocabulary identifiers. The benchmark holds out five contiguous groups of frame numbers, excludes exact duplicate hashes and excludes training frames within the specified frame gap of each group. It computes cosine similarity against the nearest remaining reviewed CLIP image embedding. A nearest example always exists or the benchmark stops. Class coverage, synonyms, camera viewpoint and repeated materials affect results. This diagnostic can overestimate performance on new recordings. Reference data affects only the comparison panel and trial_pct. It never sets either XML field. Omit --comparison for a label-free replay. Store all private captures and outputs outside Git.

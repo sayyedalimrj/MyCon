@@ -23,6 +23,8 @@ def measure(meta, links, pred, rules, classes, min_gap=1):
         conflict = visible.copy()
         hits = visible.copy()
         agree = visible.copy()
+        stable = visible.copy()
+        disputed = visible.copy()
         by_frame = set()
         by_image = set()
         votes = Counter()
@@ -43,6 +45,15 @@ def measure(meta, links, pred, rules, classes, min_gap=1):
             if not len(idx) or idx.min() < 0 or idx.max() >= len(area):
                 raise ValueError("invalid index")
             visible[idx] += 1
+            checks = [
+                label,
+                res.get("clip", {}).get("label"),
+                res.get("descriptive", {}).get("label"),
+            ]
+            if label in expected and len(set(checks)) == 1:
+                stable[idx] += 1
+            if any(k not in (None, "unknown") and k not in expected for k in checks):
+                disputed[idx] += 1
             if label in expected:
                 hits[idx] += 1
                 if res.get("clip", {}).get("label") == label:
@@ -50,6 +61,8 @@ def measure(meta, links, pred, rules, classes, min_gap=1):
             elif label != "unknown":
                 conflict[idx] += 1
         support = (hits >= 2) & (conflict == 0)
+
+        joint = (stable >= 2) & (disputed == 0)
 
         def pct(mask):
             return round(float(100 * area[mask].sum() / area.sum()), 2)
@@ -70,6 +83,7 @@ def measure(meta, links, pred, rules, classes, min_gap=1):
             weight=float(el["weight"]),
             status=status,
             views=len(files),
+            joint_pct=pct(joint) if joint.any() else None,
             two_view_pct=pct(visible >= 2),
             estimate_pct=pct(support) if support.any() else None,
             corroborated_pct=pct(support & (agree > 0)) if support.any() else None,
@@ -89,6 +103,11 @@ def measure(meta, links, pred, rules, classes, min_gap=1):
         result[key] = dict(
             activity=key,
             parts=len(rows),
+            joint_pct=round(
+                sum(x["weight"] * (x["joint_pct"] or 0) for x in rows) / total, 2
+            )
+            if any(x["joint_pct"] is not None for x in rows)
+            else None,
             with_evidence=len(supported),
             estimate_pct=round(
                 sum(x["weight"] * x["estimate_pct"] for x in supported) / total, 2
@@ -102,7 +121,7 @@ def measure(meta, links, pred, rules, classes, min_gap=1):
     return elements, result
 
 
-def msp(source, dest, results, field="188743731"):
+def msp(source, dest, results, field="188743731", quality=None):
     if source.resolve() == dest.resolve():
         raise ValueError("Separate forecast file required")
     ns = "http://schemas.microsoft.com/project"
@@ -136,7 +155,20 @@ def msp(source, dest, results, field="188743731"):
         old = task.find("{*}PhysicalPercentComplete")
         row["prior_physical"] = None if old is None else old.text
         row["xml_value"] = None
-        if row["estimate_pct"] is None:
+        value = row["estimate_pct"]
+        if quality is not None:
+            value = row["joint_pct"]
+            reason = "eligible"
+            if not quality["passed"]:
+                reason = "metric_unverified"
+            elif value is None or value < 0.5:
+                reason = "insufficient_consensus"
+            elif old is not None and float(old.text or 0) > value:
+                reason = "preserve_prior"
+            row["decision"] = reason
+            if reason != "eligible":
+                continue
+        if value is None:
             continue
         if task.findtext("{*}Summary") in ("1", "true"):
             raise ValueError("Mapping must use leaf tasks")
@@ -161,7 +193,7 @@ def msp(source, dest, results, field="188743731"):
                 len(task),
             )
             task.insert(pos, old)
-        row["xml_value"] = math.floor(row["estimate_pct"] + 0.5)
+        row["xml_value"] = math.floor(value + 0.5)
         old.text = str(row["xml_value"])
     if done != set(results):
         raise ValueError("missing MSP task IDs")

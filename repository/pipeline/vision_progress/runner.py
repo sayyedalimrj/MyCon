@@ -67,6 +67,7 @@ def run(a):
         a.field,
         a.min_gap,
         gallery,
+        a.checks,
     )
     print(out / "Dashboard.html")
 
@@ -86,7 +87,19 @@ def join_passes(defined, descriptive):
 
 
 def produce(
-    out, meta, links, result, classes, rules, folder, schedule, field, gap, gallery
+    out,
+    meta,
+    links,
+    result,
+    classes,
+    rules,
+    folder,
+    schedule,
+    field,
+    gap,
+    gallery,
+    checks=None,
+    comparison_rows=None,
 ):
     if gap < 1:
         raise ValueError("min-gap must be positive")
@@ -118,8 +131,34 @@ def produce(
         _, alternative = measure(meta, links, alt, rules, classes, gap)
         for key, row in tasks.items():
             row["description_first_pct"] = alternative[key]["estimate_pct"]
+    from .control import control
+
+    quality = control(checks)
+    write_json(out / "quality.json", quality)
+    comparison_rows = comparison_rows or []
+    if comparison_rows:
+        rows_by_file = {r["file"]: r for r in comparison_rows}
+        if (
+            len(rows_by_file) != len(comparison_rows)
+            or set(rows_by_file) != set(result)
+            or any(rows_by_file[f]["sha256"] != r["sha256"] for f, r in result.items())
+        ):
+            raise ValueError("Mismatched benchmark")
+        holdout = {
+            k: dict(label=rows_by_file[k]["nearest"], sha256=r["sha256"])
+            for k, r in result.items()
+        }
+        _, trial = measure(meta, links, holdout, rules, classes, gap)
+        for k, r in tasks.items():
+            r["trial_pct"] = trial[k]["estimate_pct"]
     if schedule:
-        msp(schedule, out / "VLM_Estimate.xml", tasks, field)
+        msp(
+            schedule,
+            out / "VLM_Exploratory.xml",
+            {k: dict(r) for k, r in tasks.items()},
+            field,
+        )
+        msp(schedule, out / "VLM_Estimate.xml", tasks, field, quality)
     if elems:
         save(out / "elements.csv", [dict(x, files=";".join(x["files"])) for x in elems])
         save(out / "activities.csv", list(tasks.values()))
@@ -195,6 +234,8 @@ def produce(
                 write_json(out / "weight_summary.json", weight_report)
     package = dict(
         warnings=warnings,
+        quality=quality,
+        comparison=comparison_rows,
         weights=weight_report,
         elements=elems,
         tasks=list(tasks.values()),
@@ -229,6 +270,9 @@ def main():
         "--compare-prompts",
         action="store_true",
         help="Run both Qwen prompts. Use definitions for the primary estimate and report the description-first sensitivity.",
+    )
+    p.add_argument(
+        "--checks", type=Path, help="Independent registered and surveyed control points"
     )
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--video", type=Path)

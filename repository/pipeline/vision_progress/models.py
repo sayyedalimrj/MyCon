@@ -35,7 +35,7 @@ class Clip:
         self.mask = np.array([p.attention_mask for p in prompts], dtype=np.int64)
         self.lengths = [len(v) - 1 for v in classes.values()]
 
-    def predict(self, batch):
+    def encode(self, batch, output="image_embeds"):
         imgs = []
         for data in batch:
             x = pixels(data)
@@ -48,14 +48,17 @@ class Clip:
             0.26130258,
             0.27577711,
         ]
-        logits = self.session.run(
-            ["logits_per_image"],
+        return self.session.run(
+            [output],
             dict(
                 input_ids=self.ids,
                 attention_mask=self.mask,
                 pixel_values=x.transpose(0, 3, 1, 2).astype("f"),
             ),
         )[0]
+
+    def predict(self, batch):
+        logits = self.encode(batch, "logits_per_image")
         means = np.stack(
             [m.mean(1) for m in np.split(logits, np.cumsum(self.lengths)[:-1], axis=1)],
             1,
