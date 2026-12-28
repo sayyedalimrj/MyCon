@@ -83,6 +83,18 @@ class General(unittest.TestCase):
         msp(p, s, self.calc()[1], "UID")
         self.assertEqual(ET.parse(s).findtext(".//{*}PhysicalPercentComplete"), "8")
 
+    def test_prompts(self):
+        from .runner import join_passes
+
+        r = dict(sha256="123", model="model", label="pipe")
+        q = dict(r, label="tile", clip={"label": "tile"})
+        out = join_passes({"f": r}, {"f": q})["f"]
+        self.assertEqual(out["label"], "pipe")
+        self.assertEqual(out["descriptive"]["label"], "tile")
+        self.assertEqual(out["clip"], q["clip"])
+        with self.assertRaises(ValueError):
+            join_passes({"f": r}, {"f": dict(q, sha256="wrong")})
+
     def test_comparison(self):
         from .runner import produce
         from .models import digest

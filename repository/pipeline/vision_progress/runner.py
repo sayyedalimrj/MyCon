@@ -43,6 +43,18 @@ def run(a):
     if not files:
         raise ValueError("No usable visual evidence")
     result = classify(files, classes, a.port, a.model_id, a.cache, a.clip, a.workers)
+    if a.compare_prompts:
+        defined = classify(
+            files,
+            classes,
+            a.port,
+            a.model_id,
+            a.cache,
+            None,
+            a.workers,
+            definitions=True,
+        )
+        result = join_passes(defined, result)
     produce(
         out,
         meta,
@@ -57,6 +69,20 @@ def run(a):
         gallery,
     )
     print(out / "Dashboard.html")
+
+
+def join_passes(defined, descriptive):
+    if set(defined) != set(descriptive):
+        raise ValueError("Mismatched crops")
+    combined = {}
+    for k, r in defined.items():
+        other = descriptive[k].copy()
+        if r["sha256"] != other["sha256"] or r["model"] != other["model"]:
+            raise ValueError("Mismatched images or models")
+        combined[k] = dict(r, descriptive=other)
+        if "clip" in other:
+            combined[k]["clip"] = other.pop("clip")
+    return combined
 
 
 def produce(
@@ -86,6 +112,12 @@ def produce(
             row["agreed"] = sum(
                 result[f]["label"] == comparison[f]["label"] for f in files
             )
+    paired_prompts = bool(result) and all("descriptive" in r for r in result.values())
+    if paired_prompts and tasks:
+        alt = {k: r["descriptive"] for k, r in result.items()}
+        _, alternative = measure(meta, links, alt, rules, classes, gap)
+        for key, row in tasks.items():
+            row["description_first_pct"] = alternative[key]["estimate_pct"]
     if schedule:
         msp(schedule, out / "VLM_Estimate.xml", tasks, field)
     if elems:
@@ -106,6 +138,8 @@ def produce(
                 material=classes[r["label"]][0],
                 cue=r["cue"],
                 prompt_repeat=duplicate,
+                description_first_label=r.get("descriptive", {}).get("label", ""),
+                description_first_cue=r.get("descriptive", {}).get("cue", ""),
                 clip=clip.get("label", ""),
                 sha256=r["sha256"],
             )
@@ -114,6 +148,10 @@ def produce(
     if gallery:
         save(out / "timestamps.csv", gallery)
     warnings = []
+    if paired_prompts:
+        warnings.append(
+            "برای محاسبه، برچسب Qwen با تعریف مصالح استفاده شد. اجرای دوم همان مدل ابتدا تصویر را توصیف می‌کند. اختلاف دو اجرا نشانهٔ حساسیت به پرسش است و باید بررسی شود."
+        )
     if meta:
         warnings.append(
             "تطبیق دوربین و مقیاس از ورودی گرفته شده‌اند. این مرحله صحت آن‌ها را مستقلاً تأیید نمی‌کند."
@@ -186,6 +224,11 @@ def produce(
 def main():
     p = argparse.ArgumentParser(
         description="Visual construction evidence. Pixel-only models, then spatial and schedule aggregation."
+    )
+    p.add_argument(
+        "--compare-prompts",
+        action="store_true",
+        help="Run both Qwen prompts. Use definitions for the primary estimate and report the description-first sensitivity.",
     )
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--video", type=Path)

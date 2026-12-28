@@ -5,10 +5,12 @@ from pathlib import Path
 from .models import generate, Clip, digest
 
 
-def classify(files, classes, port, model_id, cache, clip=None, workers=2):
+def classify(
+    files, classes, port, model_id, cache, clip=None, workers=2, definitions=False
+):
     cache.mkdir(exist_ok=True, parents=True)
     signature = digest(
-        (model_id + json.dumps(classes, sort_keys=True)).encode()
+        (model_id + json.dumps(classes, sort_keys=True) + str(definitions)).encode()
         + Path(__file__).with_name("models.py").read_bytes()
     )
 
@@ -20,7 +22,7 @@ def classify(files, classes, port, model_id, cache, clip=None, workers=2):
             return json.loads(result.read_text())
         for i in range(3):
             try:
-                pred = generate(data, classes, port)
+                pred = generate(data, classes, port, definitions=definitions)
                 pred.update(sha256=sha, model=model_id, signature=signature)
                 temp = result.with_suffix(".tmp")
                 temp.write_text(json.dumps(pred))
