@@ -86,3 +86,16 @@ python -m pipeline.vision_progress.replay --run measured --crops geometry/crops 
 ```
 
 Use a calibrated dual-prompt run with CLIP. Replace the crops directory with measured/frames for projected videos. Reviews are a JSON map from crop file to label, sha256 and source_hash (full original frame SHA-256). Supply an explicit JSON mapping from review labels to vocabulary identifiers. The benchmark holds out five contiguous groups of frame numbers, excludes exact duplicate hashes and excludes training frames within the specified frame gap of each group. It computes cosine similarity against the nearest remaining reviewed CLIP image embedding. A nearest example always exists or the benchmark stops. Class coverage, synonyms, camera viewpoint and repeated materials affect results. This diagnostic can overestimate performance on new recordings. Reference data affects only the comparison panel and trial_pct. It never sets either XML field. Omit --comparison for a label-free replay. Store all private captures and outputs outside Git.
+
+## Sensitivity to shared BIM elements
+
+After running the benchmark with the same frame gap, execute
+
+```sh
+python -m pipeline.vision_progress.sensitivity --report measured --comparison evaluation/comparison.csv --crops geometry/crops --weights ~/.cache/mycon-vision --gap 90 --out experiment
+python -m unittest pipeline.vision_progress.test_pipeline pipeline.vision_progress.test_sensitivity
+```
+
+The time arm repeats temporal retrieval. The disjoint arm additionally removes each candidate sharing any linked GUID with that query. Review per-query exclusions, examples and counts in ablation.csv. Available means at least one permissible reference had the query's reviewed label. Absent classes and empty candidate pools remain in the denominator. Macro F1 averages over classes present in the review, including unknown. This is a same-recording retrieval experiment with potentially correlated scenes, not an external validation, and no predictions from this comparison feed MSP.
+
+The protocol distinguishes visible evidence from acceptance following the research direction of ISARC 2026 (doi:10.22260/ISARC2026/0106). The AI and BIM integration itself has prior art (doi:10.1016/j.autcon.2026.106783). Future checks should compare full frames against local visual evidence (arXiv:2607.05859) and separate localization benchmarking (arXiv:2607.06464) from validation of actual installed quantities. The GUID exclusion test is a project-specific experimental design, not a replication of those papers.
