@@ -72,6 +72,20 @@ def produce(
     if meta:
         write_json(out / "quantities.json", meta)
     elems, tasks = measure(meta, links, result, rules, classes, gap)
+    if tasks and result and all("clip" in r for r in result.values()):
+        # Apply the same geometry and rules, switching ONLY the label source.
+        comparison = {
+            k: dict(label=r["clip"]["label"], sha256=r["sha256"])
+            for k, r in result.items()
+        }
+        _, secondary = measure(meta, links, comparison, rules, classes, gap)
+        for key, row in tasks.items():
+            files = {f for e in elems if e["activity"] == key for f in e["files"]}
+            row["clip_pct"] = secondary[key]["estimate_pct"]
+            row["compared"] = len(files)
+            row["agreed"] = sum(
+                result[f]["label"] == comparison[f]["label"] for f in files
+            )
     if schedule:
         msp(schedule, out / "VLM_Estimate.xml", tasks, field)
     if elems:
@@ -99,11 +113,26 @@ def produce(
     save(out / "frame_results.csv", rows)
     if gallery:
         save(out / "timestamps.csv", gallery)
+    warnings = []
+    if meta:
+        warnings.append(
+            "تطبیق دوربین و مقیاس از ورودی گرفته شده‌اند. این مرحله صحت آن‌ها را مستقلاً تأیید نمی‌کند."
+        )
     weight_report = None
     if schedule and (schedule.parent / "schedule.csv").is_file():
         from .io_tools import read
 
         weights = read(schedule.parent / "schedule.csv")
+        if any(
+            "scenario"
+            in (
+                r.get("baseline_source", "") + r.get("activity_weight_basis", "")
+            ).lower()
+            for r in weights
+        ):
+            warnings.append(
+                "این برنامه سناریوی آزمایشی است. تاریخ‌ها و وزن‌ها مبنای مصوب کارگاه نیستند."
+            )
         if (
             weights
             and {"activity_id", "activity_weight"} <= weights[0].keys()
@@ -127,6 +156,7 @@ def produce(
                 )
                 write_json(out / "weight_summary.json", weight_report)
     package = dict(
+        warnings=warnings,
         weights=weight_report,
         elements=elems,
         tasks=list(tasks.values()),

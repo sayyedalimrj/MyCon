@@ -8,7 +8,7 @@
 <main><div id="nums"></div><article>
 <section><div class="row"><h2 id="title">پیشرفت برآوردی فعالیت‌ها</h2><input placeholder="جست‌وجو…" id="search"></div>
 <p class="muted" id="intro">روی فعالیت بزنید تا شواهد هر جزء را ببینید. خط تیره یعنی شواهد کافی نیست.</p><div id="list"></div></section>
-<section><h2 id="choice"></h2><div id="period" class="muted"></div><select id="detailSelect" aria-label="انتخاب جزء"></select>
+<section><h2 id="choice"></h2><div id="period" class="muted"></div><div id="sensitivity" style="color:#15605d;background:#edf7f6;padding:6px 10px;border-radius:7px" hidden></div><select id="detailSelect" aria-label="انتخاب جزء"></select>
 <div id="id" dir="ltr"></div><div id="details"></div><div id="photo"><img alt="شاهد تصویری" id="frame"><div id="thumbs"></div><div id="explanation"><b id="label"></b><div id="cue" dir="ltr"></div><div id="comparison"></div><div class="muted" id="fname"></div></div></div></section></article>
 <div id="notes"></div><footer>توصیف تصویر خروجی مدل است و می‌تواند نادرست باشد. توافق دو مدل، جای اندازه‌گیری یا تأیید کارگاه را نمی‌گیرد.</footer></main>
 <dialog id="zoom"><img alt="بزرگ‌نمایی شاهد" id="large"><button onclick="this.parentNode.close()">بستن</button></dialog>
@@ -30,16 +30,19 @@ if(data.weights){
  stat('سهم وزنی دارای شاهد',pct(data.weights.evidence_share_pct));
  $('notes').textContent+=' سهم وزنی، جمع حاصل‌ضرب درصد شواهد در وزن برنامه است و پیشرفت قطعی کل پروژه را نشان نمی‌دهد.'
 }
+for(const warning of data.warnings||[])$('notes').append(node('p',warning));
 const paired=files.filter(f=>data.pred[f].clip);if(paired.length)stat('توافق دو مدل',pct(100*paired.filter(f=>data.pred[f].clip.label===data.pred[f].label).length/paired.length));
 const status={unseen:'تصویر قابل استفاده پیدا نشد',unresolved:'شاهد تکرارشده کافی نیست',requires_inspection:'جنس یا لایهٔ طراحی از نما قابل تأیید نیست',extensive:'شواهد گسترده',partial:'شواهد جزئی',mixed:'شواهد متناقض',different_surface:'سطح مشاهده‌شده با هدف متفاوت است'};
-function show(file,btn){let r=data.pred[file];$('frame').src='data:image/jpeg;base64,'+data.images[file];$('label').textContent='تشخیص مدل · '+translate(r.label);$('cue').textContent=r.cue;$('comparison').textContent=r.clip?'CLIP · '+translate(r.clip.label)+(r.label===r.clip.label?'　✓ توافق':'　اختلاف دو مدل'):'';
+function show(file,btn){let r=data.pred[file];$('frame').src='data:image/jpeg;base64,'+data.images[file];$('label').textContent='تشخیص مدل · '+translate(r.label);const repeated=Object.values(data.classes).some(v=>v.slice(1).some(t=>t.toLowerCase().trim()===r.cue.toLowerCase().replace(/\.$/,'').trim()));$('cue').textContent=repeated?'توضیح مدل تکرار متن گزینه بود و به‌عنوان شاهد مستقل پذیرفته نشد.':r.cue;$('cue').dir=repeated?'rtl':'ltr';$('comparison').textContent=r.clip?'CLIP · '+translate(r.clip.label)+(r.label===r.clip.label?'　✓ توافق':'　اختلاف دو مدل'):'';
  $('fname').textContent=file;for(let b of $('thumbs').children)b.classList.toggle('active',b===btn)}
 function photos(fs){$('photo').hidden=!fs.length;$('thumbs').replaceChildren();for(const f of fs){let b=node('button',''),im=new Image();im.src='data:image/jpeg;base64,'+data.images[f];im.alt=f;b.append(im);b.onclick=()=>show(f,b);$('thumbs').append(b)}if(fs.length)$('thumbs').firstChild.click()}
-function pick(e){$('id').textContent=e.guid;$('details').textContent=status[e.status]+' · '+fmt(e.views)+' نما · پوشش دو نما '+pct(e.two_view_pct)+' · سهم دارای شواهد '+pct(e.estimate_pct);let reason=node('div',e.observed?'آنچه مدل دیده است · '+e.observed:'');reason.className='muted';$('details').append(reason);if(e.estimate_pct!=null)$('details').append(node('small','سهم با پشتیبانی تکمیلی CLIP · '+pct(e.corroborated_pct)));photos(e.files)}
+function pick(e){$('id').textContent=e.guid;$('details').textContent=status[e.status]+' · '+fmt(e.views)+' نما · پوشش دو نما '+pct(e.two_view_pct)+' · سهم دارای شواهد '+pct(e.estimate_pct);let reason=node('div',e.observed?'آنچه مدل دیده است · '+e.observed:'');reason.className='muted';$('details').append(reason);if(e.estimate_pct!=null)$('details').append(node('small','این سهم در دست‌کم دو نما با مصالح مورد انتظار هم‌خوان بود. سهم با پشتیبانی تکمیلی CLIP · '+pct(e.corroborated_pct)));else if(e.views)$('details').append(node('small','درصد ثبت نشد. برآورد نیاز به مصالح قابل تشخیص، دو مشاهده از محل یکسان و نبود تشخیص متناقض دارد.'));photos(e.files)}
 function select(a,b){for(let q of $('list').children)q.classList.toggle('active',q===b);
  if(!spatial){$('choice').textContent='ثانیهٔ '+fmt(a.seconds);photos([a.file]);return}
  $('choice').textContent=a.name||a.activity;
  $('period').textContent=(a.start? a.start+'  تا  '+a.finish+'  ·  ':'')+fmt(a.with_evidence)+' جزء دارای شواهد از '+fmt(a.parts)+' · مقدار MSP '+pct(a.xml_value);
+ $('sensitivity').hidden=!a.compared;
+ if(a.compared)$('sensitivity').textContent='شواهد سطحی با معیار یکسان     •     Qwen '+pct(a.estimate_pct)+'     •     CLIP '+pct(a.clip_pct)+'     •     توافق برچسب در '+fmt(a.agreed)+' از '+fmt(a.compared)+' تصویر. فقط برآورد Qwen وارد نسخهٔ آزمایشی برنامه می‌شود.';
  const es=data.elements.filter(e=>e.activity===a.activity).sort((a,b)=>b.views-a.views);$('detailSelect').replaceChildren();
  es.forEach((e,i)=>$('detailSelect').append(new Option('جزء '+fmt(i+1)+' · '+e.design+' · '+pct(e.estimate_pct),i)));
  $('detailSelect').onchange=()=>pick(es[$('detailSelect').selectedIndex]);pick(es[0])

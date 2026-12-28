@@ -29,6 +29,26 @@ class General(unittest.TestCase):
             self.meta, self.links, self.pred, {"custom": ["pipe"]}, vocabulary(), 2
         )
 
+    def test_repeated_image(self):
+        for item in self.pred.values():
+            item["sha256"] = "identical"
+        elements, tasks = self.calc()
+        self.assertEqual(elements[0]["views"], 1)
+        self.assertIsNone(tasks["build"]["estimate_pct"])
+
+    def test_mesh(self):
+        from .build_manifest import surface
+
+        v = np.array([[0, 0, 1], [2, 0, 1], [0, 2, 1], [2, 2, 1]])
+        f = np.array([[0, 1, 2], [1, 2, 3]])
+        pts, areas = surface(v, f, 0.1, 120)
+        self.assertEqual(len(pts), 120)
+        self.assertAlmostEqual(sum(areas), 4)
+        self.assertTrue(np.allclose(np.array(pts)[:, 2], 1))
+        self.assertEqual(surface(v, f, 0.1, 120)[0], pts)
+        with self.assertRaises(ValueError):
+            surface(v * 0, f, 0.1, 120)
+
     def test_weight(self):
         elements, activities = self.calc()
         self.assertEqual(activities["build"]["estimate_pct"], 50)
@@ -62,6 +82,38 @@ class General(unittest.TestCase):
         self.links = []
         msp(p, s, self.calc()[1], "UID")
         self.assertEqual(ET.parse(s).findtext(".//{*}PhysicalPercentComplete"), "8")
+
+    def test_comparison(self):
+        from .runner import produce
+        from .models import digest
+        from .io_tools import read
+
+        for k, r in self.pred.items():
+            (self.base / k).write_bytes(k.encode())
+            r.update(
+                sha256=digest(k.encode()),
+                clip=dict(label="unknown"),
+                model="fixture",
+                cue="example",
+            )
+        produce(
+            self.base,
+            self.meta,
+            self.links,
+            self.pred,
+            vocabulary(),
+            {"custom": ["pipe"]},
+            self.base,
+            None,
+            "UID",
+            2,
+            [],
+        )
+        report = read(self.base / "activities.csv")[0]
+        self.assertEqual(report["estimate_pct"], "50.0")
+        self.assertEqual(report["clip_pct"], "")
+        self.assertEqual(report["compared"], "2")
+        self.assertEqual(report["agreed"], "0")
 
     def test_video(self):
         video = self.base / "other.avi"

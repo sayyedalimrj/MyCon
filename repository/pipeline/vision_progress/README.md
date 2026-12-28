@@ -46,3 +46,24 @@ VLM_Estimate.xml is a separate provisional copy. It updates integer PhysicalPerc
 ```sh
 python -m unittest pipeline.vision_progress.test_pipeline
 ```
+
+## Generate a project manifest from IFC
+
+From the same directory, install the optional IfcOpenShell dependency and build a manifest before the calibrated video command above.
+
+```sh
+python -m pip install ifcopenshell
+python -m pipeline.vision_progress.build_manifest --ifc design.ifc --mapping mapping.csv --cameras cameras.json --out survey.json
+```
+
+Use one CSV row per mapped IFC GlobalId with headers `activity_id,ifc_global_id,weight,material`. The first field matches the selected MSP key. Use positive quantities in consistent units within each task. Leave the last field empty to use a single unambiguous IFC material name. An ambiguous layer set becomes unknown. Supply a material rule for each inspectable design material.
+
+Example camera file illustrating syntax only (replace the projection with your registered camera values and include multiple views):
+
+```json
+{"cameras":[{"frame":0,"size":[1280,720],"P":[[800,0,640,0],[0,800,360,0],[0,0,1,0]]}]}
+```
+
+The builder uses tessellated world coordinates in metres and deterministic area-weighted sampling with nominal 5 cm spacing and a cap of 20,000 samples per element. All faces, including backs and concealed faces, enter the denominator. This measures supported surface fraction, which can differ substantially from installed quantities. For takeoffs provide measured work faces and their area weights instead. Map only the survey region for large models. Use the same coordinates and scale as the registered cameras. The builder cannot recover camera poses. Duplicate image bytes count once per element even when frame numbers differ. Near duplicates still require a suitable frame gap and camera baseline.
+
+When CLIP runs, activities.csv also contains clip_pct (same geometric estimator with CLIP labels), compared and agreed (unique selected crop files for each task). A blank estimate is insufficient evidence, including cases with no compatible visual rule. Agreement is not ground truth or a probability. The dashboard identifies experimental schedule metadata when present in the CSV. Treat the VLM descriptions as model hypotheses and check the linked images.

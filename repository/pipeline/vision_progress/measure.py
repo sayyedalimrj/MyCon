@@ -24,13 +24,18 @@ def measure(meta, links, pred, rules, classes, min_gap=1):
         hits = visible.copy()
         agree = visible.copy()
         by_frame = set()
+        by_image = set()
         votes = Counter()
         files = []
         for r in sorted(seen[guid], key=lambda x: x["frame"]):
             if any(abs(r["frame"] - n) < min_gap for n in by_frame):
                 continue
-            by_frame.add(r["frame"])
             res = pred[r["file"]]
+            identity = res.get("sha256") or r["file"]
+            if identity in by_image:
+                continue
+            by_image.add(identity)
+            by_frame.add(r["frame"])
             label = res["label"]
             votes[label] += 1
             files.append(r["file"])
