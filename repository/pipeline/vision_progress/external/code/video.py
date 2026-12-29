@@ -75,6 +75,7 @@ def main(weights, head):
             )
         )
     spec = visible(xyz, objs, cams)
+    ort.disable_telemetry_events()
     opt = ort.SessionOptions()
     opt.intra_op_num_threads = 3
     net = ort.InferenceSession(weights, opt, providers=["CPUExecutionProvider"])

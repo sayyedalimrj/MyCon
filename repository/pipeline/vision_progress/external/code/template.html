@@ -1,0 +1,55 @@
+<!doctype html><html dir="rtl" lang="fa"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MyCON | ارزیابی خارجی آخن</title>
+<style>
+*{box-sizing:border-box}body{background:#eff4f3;margin:0;color:#173448;font:15px/1.9 Tahoma,Arial,sans-serif}main{max-width:1120px;margin:auto;padding:24px 16px}h1,h2,p{margin:4px 0 10px}h1{font-size:26px}h2{font-size:19px}small,.sub{color:#4c6773}article,header{padding:19px 23px;border-radius:17px;background:white;margin-bottom:15px}header{background:#103443;color:white}header b{color:#8be1d3}header p{margin-bottom:0;font-size:14px}select,button{border:1px solid #cadee1;padding:8px 10px;border-radius:8px;max-width:100%;font:inherit;color:inherit;background:#f5f8f9}button{cursor:pointer}button:hover{background:#d0eee8}label{display:inline-block;margin:5px 0 7px 9px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid article{margin:0}canvas{touch-action:none;cursor:grab;display:block;width:100%;height:385px;background:#0b2230;border-radius:10px}.facts{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:8px;margin:8px 0}.facts div{background:#ecf4f4;padding:6px;border-radius:8px}.facts strong{display:block;font-size:21px;color:#096a64}table{width:100%;border-collapse:collapse}td,th{padding:7px 3px;border-bottom:1px solid #dde7e9;text-align:center}td:first-child,th:first-child{text-align:right}tr:last-child td{border:0}.key{display:flex;gap:15px;flex-wrap:wrap;padding:8px 0;font-size:14px}.key i{display:inline-block;border-radius:50%;width:10px;height:10px;margin-left:4px}img{width:100%;border-radius:10px}.warn{background:#fff2db;padding:10px 14px;border-right:4px solid #e49834;margin-top:12px}a{color:#086e62}#source{overflow-wrap:anywhere;font-size:12px}#tooltip{min-height:1.8em;overflow-wrap:anywhere}input{vertical-align:middle}.title{float:left;letter-spacing:2px}.fig{position:relative}.fig span{position:absolute;bottom:16px;left:8px;background:#0a202bcc;color:white;padding:2px 8px;border-radius:6px}
+@media(max-width:750px){.grid{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}article,header{padding:12px}body{font-size:13px}canvas{height:270px}.title{float:none;display:block}h1{font-size:21px}}
+</style>
+<main><header><b class="title" dir=ltr>MyCON / R3</b><h1>آزمون خارجی کارگاه آخن</h1><p>۲۶ برداشت و ۵٬۰۰۲ جفت جزء و صحنه‌ &nbsp; · &nbsp; شاخص آزمون، سهم اجزای قابل تأیید در اسکن است. پیشرفت قراردادی فیلم مرجع هم‌زمان ندارد.</p></header>
+<article><h2>مشاهدهٔ سه‌بعدی و ردیابی خطا</h2>
+<label>صحنه <select id="scene"></select></label><label>روش <select id="method"><option value=5>قاعدهٔ ثابت</option><option value=4>مبنای اولیه</option><option value=6>کنارگذاری قطعهٔ کوچک</option><option value=7>مدل محلی</option><option value=8>آموزش روی سایر موارد</option></select></label><button id="reset">نمای اولیه</button>
+<div id="facts" class="facts"></div>
+<canvas id="view"></canvas>
+<div class=key id="key"></div>
+<label><input type="checkbox" id="err"> فقط نقاط خطا</label><label>بزرگ‌نمایی <input id="zoom" type="range" min=".5" max="5" step=".1" value="1"></label>
+<div id="tooltip" class="sub"></div><div id="source" dir=ltr></div>
+<small>برای چرخش تصویر بکشید. روی نقطهٔ رنگی بزنید تا شناسهٔ جزء را ببینید. نقاط رنگی مرکز جعبهٔ هر جزء هستند. برای نمایش روان از هر اسکن ۱۲ هزار نقطه و از جفت تصویری ۲۴ هزار نقطه نمونه‌برداری شده است.</small></article>
+<div class="grid"><article><h2>خطای سهم تأییدشده در هر گروه</h2>
+<table><tr><th>گروه آزمون</th><th>مبنا</th><th>ثابت</th><th>F1 ثابت</th></tr>
+<tr><td>آخن، چهار اسکن بعدی</td><td>۱۲٫۷۷</td><td>۳٫۰۵</td><td>۹۷٫۲۷٪</td></tr>
+<tr><td>ماکت چاپی</td><td>۱۹٫۳۹</td><td>۱۶٫۳۳</td><td>۸۴٫۹۱٪</td></tr>
+<tr><td>سازهٔ نمایشی</td><td>۲۴٫۶۰</td><td>۲٫۴۲</td><td>۹۶٫۸۴٪</td></tr>
+<tr><td>سالن فولادی</td><td>۶۱٫۵۸</td><td>۴۴٫۲۳</td><td>۴۵٫۲۳٪</td></tr></table>
+<small>میانگین خطای مطلق صحنه‌ها بر حسب واحد درصد است. سه صحنهٔ تنظیم از جدول کنار گذاشته شدند. مبنا شعاع ۱۰۰ میلی‌متر و پوشش ۱۰٪ دارد. قاعدهٔ ثابت از ۷۵ میلی‌متر و ۵۰٪ استفاده می‌کند.</small></article>
+<article><h2>چرا به‌روزرسانی برنامه متوقف شد؟</h2>
+<p>از ۱٬۸۹۲ مورد تأیید اشتباه در سالن، ۱٬۵۳۱ مورد مربوط به اجزای کوچک‌تر از ۴۵ سانتی‌متر بود. مدل محلی از دو اسکن اول آموزش دید. در دو اسکن باقی‌مانده خطا ۲٫۰۷ واحد درصد بود. همان قطعات در آموزش و آزمون تکرار شده‌اند.</p>
+<div class=warn>مرجع از ۲۹۶ به ۳۰۲ جزء رسید. مدل از ۳۰۶ به ۲۷۲ افت کرد. جهت تغییر اشتباه بود. فایل XML فقط برای بازبینی هندسه است.</div></article></div>
+<article style="margin-top:15px"><h2>دو نمای فیلم واقعی ReStage</h2>
+<label><input type=checkbox id=mask> نمایش برچسب‌های مصالح</label> <button id=video>نمای سه‌بعدی استریو</button>
+<div class=grid><div class=fig><img id=a><span>ثانیهٔ ۴۷</span></div><div class=fig><img id=b><span>ثانیهٔ ۱۳۲</span></div></div>
+<p>رنگ‌ها در پوشش تصویری از آبی برای فلز، نارنجی برای چوب و فیروزه‌ای روشن برای بتن استفاده می‌کنند. سطوح تیره سایر نواحی یا محدودهٔ نامطمئن هستند.</p>
+<p>با ده نقطهٔ دستی برای برازش و پنج نقطهٔ کنترل در هر نما، میانگین خطای تصویری ۳٫۵۲ پیکسل بود. از ۷۳۴٫۲۳ مترمربع سطح مش طراحی، ۳۳٫۴۵ مترمربع در هر دو نما شواهد هندسی داشت. مدل شش‌رده‌ای اتاق شاهد هم‌خوان پیدا نکرد. با ۳۰ ناحیهٔ راهنمای محلی، سطح دارای شاهد هم‌خوان به ۱۵٫۸۰ مترمربع رسید.</p>
+<small>فیلم تدوین‌شده، استریوی دونمایی SGBM و نگاشت فرضی جنس از نام و نوع IFC. برآورد سطح مش معادل مترهٔ اجرای کارگاه نیست.</small></article>
+<article><b>منابع داده و مجوز</b><p dir=ltr>RWTH Aachen &nbsp; · &nbsp; Fahrendholz-Heiermann et al. <a href="https://doi.org/10.5281/zenodo.20285732">RefSite3D</a> / <a href="https://doi.org/10.5281/zenodo.20386114">IoC3D</a> · Wu et al. <a href="https://doi.org/10.5281/zenodo.21470658">RestageIFC</a> · Jung &amp; Wu <a href="https://doi.org/10.5281/zenodo.14755973">D5.2</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p><small>نقاط نمونه‌برداری، تصاویر کوچک و رنگ‌گذاری شده‌اند. مقایسه‌ها حاصل اجرای MyCON هستند.</small></article></main>
+<script>
+const data=DATA_HERE, $=k=>document.getElementById(k), sc=$('scene'),me=$('method'),c=$('view'),ctx=c.getContext('2d'),group={dev:'آخن · تنظیم',later:'آخن · آزمون',uc1:'ماکت چاپی',uc2:'سازهٔ نمایشی',uc3:'سالن فولادی',movie:'فیلم · دو نما'},fmt=n=>n.toLocaleString('fa-IR',{maximumFractionDigits:2}),colors=['#92a0bd','#ff6e5d','#ffc65d','#3ee4b8'],tags=['منفی درست','مثبت کاذب','منفی کاذب','مثبت درست'];
+data.forEach((d,i)=>sc.add(new Option(group[d.group]+(d.id?' / '+fmt(d.id):''),i)));sc.value=3;
+let u=-.68,v=.38,drag,marks=[],current,method;
+function draw(){
+const d=current,W=c.clientWidth,H=c.clientHeight;c.width=W*2;c.height=H*2;ctx.scale(2,2);
+let k=Math.min(W*.79,H*.83)/1600*+$('zoom').value,co=Math.cos(u),si=Math.sin(u),a=Math.sin(v),b=Math.cos(v);
+function xy(x,y,z){return [W/2+k*(x*co-y*si),H/2-k*(z*b+(x*si+y*co)*a)]}
+ctx.fillStyle='#bedce07a';for(let i=0;i<d.points.length;i+=3){let [x,y]=xy(d.points[i],d.points[i+1],d.points[i+2]);if(d.colors)ctx.fillStyle=d.colors[i/3];ctx.fillRect(x,y,d.colors?2.5:1.55,d.colors?2.5:1.55)}
+marks=[];for(let r of d.objects){let j=r[3]*2+r[method];if($('err').checked&&(j===0||j===3))continue;let [x,y]=xy(...r);marks.push({x,y,r,j});ctx.beginPath();ctx.arc(x,y,d.objects.length>500?2.6:4.5,0,Math.PI*2);ctx.fillStyle=colors[j];ctx.fill();ctx.strokeStyle='#0a253a';ctx.lineWidth=.6;ctx.stroke()}
+}
+function refresh(){
+current=data[+sc.value];let o=current.objects,n=o.length;me.disabled=!n;me.options[3].disabled=!n||o[0][7]<0;if(me.selectedOptions[0].disabled)me.value=5;method=+me.value;
+let m=[0,0,0,0];o.forEach(r=>m[2*r[3]+r[method]]++);let t=m[2]+m[3],p=m[1]+m[3];
+$('facts').innerHTML=(n?[['مرجع',fmt(t)+' از '+fmt(n)],['پیش‌بینی',fmt(p)+' از '+fmt(n)],['خطای مطلق · واحد درصد',fmt(100*Math.abs(p-t)/n)],['F1',p+t?fmt(200*m[3]/(p+t))+'٪':'—']]:[['نقاط پس از برش',fmt(current.n)],['خطای تصویر','۳٫۵۲ پیکسل'],['سطح هم‌خوان','۱۵٫۸۰ مترمربع'],['پیشرفت واقعی','نامعلوم']]).map(a=>'<div>'+a[0]+'<strong>'+a[1]+'</strong></div>').join('');
+$('key').innerHTML=n?tags.map((t,i)=>'<span><i style="background:'+colors[i]+'"></i>'+t+' '+fmt(m[i])+'</span>').join(''):'دو نما با کنترل دستی · بدون مرجع هم‌زمان';
+$('source').textContent=current.method;$('tooltip').textContent=n?'تعداد نقاط اسکن ورودی '+fmt(current.n):'بازسازی محدود به ناحیهٔ مشترک دو نما';draw()}
+c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(!drag)return;u+=(e.clientX-drag[0])*.008;v=Math.max(-1.55,Math.min(1.55,v+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];draw()};
+c.onpointerup=c.onpointercancel=()=>drag=null;c.onclick=e=>{let r=c.getBoundingClientRect(),dist=m=>Math.hypot(m.x-e.clientX+r.left,m.y-e.clientY+r.top);let hit=marks.filter(m=>dist(m)<12).sort((a,b)=>dist(a)-dist(b))[0];if(hit)$('tooltip').textContent=tags[hit.j]+' · '+hit.r[10]+' · '+hit.r[9]};
+$('reset').onclick=()=>{u=-.68;v=.38;$('zoom').value=1;refresh()};$('err').onchange=draw;$('zoom').oninput=draw;sc.onchange=()=> $('reset').click();me.onchange=refresh;window.onresize=draw;
+$('mask').onchange=()=>{$('a').src=$('mask').checked?'MASK094.jpg':'FRAME094.jpg';$('b').src=$('mask').checked?'MASK264.jpg':'FRAME264.jpg'};$('mask').onchange();$('video').onclick=()=>{sc.value=data.length-1;sc.onchange();c.scrollIntoView({block:'center'})};refresh()
+</script></html>

@@ -13,6 +13,7 @@ import json
 
 def main(weights, video):
     cv.setNumThreads(2)
+    ort.disable_telemetry_events()
     opt = ort.SessionOptions()
     opt.intra_op_num_threads = 3
     net = ort.InferenceSession(weights, opt, providers=["CPUExecutionProvider"])
