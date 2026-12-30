@@ -180,17 +180,6 @@ def export(ifc, xml, elements, schedule, out):
             )
         )
         if p is not None:
-            assert t.find(ns + "PhysicalPercentComplete") is None
-            v = ET.Element(ns + "PhysicalPercentComplete")
-            v.text = str(math.floor(p + 0.5))
-            t.insert(
-                next(
-                    i
-                    for i, e in enumerate(t)
-                    if e.tag in (ns + "ExtendedAttribute", ns + "PredecessorLink")
-                ),
-                v,
-            )
             ext = ET.SubElement(t, ns + "ExtendedAttribute")
             put(ext, "FieldID", 188743769)
             put(ext, "Value", f"{p:.8f}")
@@ -210,7 +199,7 @@ def export(ifc, xml, elements, schedule, out):
             and t.find(ns + "PhysicalPercentComplete") is None
         ) or (
             abs(float(fields["188743769"]) - p) < 1e-7
-            and int(t.findtext(ns + "PhysicalPercentComplete")) == math.floor(p + 0.5)
+            and t.find(ns + "PhysicalPercentComplete") is None
         )
     for name, data in [("Elements", report), ("Activities", summary)]:
         with open(out / (name + ".csv"), "w", encoding="utf-8-sig", newline="") as f:

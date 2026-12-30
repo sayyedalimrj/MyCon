@@ -1,0 +1,11 @@
+[
+ ["Meyer, Brunn & Stilla", "2022","Change detection for indoor construction progress monitoring based on BIM, point clouds and uncertainties","10.1016/j.autcon.2022.104442","دقت سنجش و عدم قطعیت هندسی پیشینه دارد. اثر تغییر شعاع را در سطح تصمیم برنامه می‌سنجیم."],
+ ["Hsieh et al.","2026","Automated construction progress monitoring and control through AI-based image recognition and BIM integration","10.1016/j.autcon.2026.106783","اتصال تصویر، مدل و برنامه قبلاً انجام شده است."],
+ ["Isaac & Lucko","2026","From Sensing to Scheduling: Deviation-Based Framework for Sensor-Aware Progress Monitoring and Schedule Control","10.22260/ISARC2026/0106","شاهد وجود جزء با پذیرش اجرا تفاوت دارد. هر دو باید از هم تفکیک شوند."],
+ ["Chen et al.","2026","BIM-Align: An Automatic Framework for BIM to As-Built Alignment with Multi-View Imagery and 3D Gaussian Splatting","10.22260/ISARC2026/0192","ثبت خودکار بر مبنای تصاویر چندنما، معیار مقایسه برای مرحلهٔ هم‌ترازی است."],
+ ["Wang et al.","2026","Automated monitoring of percentage of completion and activity-level progress in bridge pier construction using unmanned aerial vehicles","10.1016/j.autcon.2026.107040","ارتفاع پایهٔ پل یک کمیت اجرایی است. برای نازک‌کاری باید واحد و شرط پذیرش هر فعالیت تعریف شود."],
+ ["Lee et al.","2026","4D BIM-Driven Framework for Automated Construction Progress Monitoring Using MCP-Enabled LLM","10.1145/3795496.3795715","به‌روزرسانی خودکار مدل چهاربعدی با مدل زبانی سابقه دارد."],
+ ["Jeong, Kang & Kim","2026","Ranking-Supervised Adaptation of Vision-Language Models for Temporal Progress Ordering Toward Automated Construction Monitoring","10.3390/buildings16214281","در ConRank هدف تشخیص ترتیب پیشرفت است. اینجا پایداری تصمیم تحت تغییر تحمل هندسی سنجیده می‌شود."],
+ ["Zou & Shi","2027","Robust indoor point cloud registration via cross-scale wall-evidence consolidation and symmetry-aware pose-hypothesis verification","10.1016/j.aei.2026.105396","تقارن اتاق و گسست دیوارها می‌تواند ثبت هندسی را مبهم کند. باید چند فرضیهٔ وضعیت آزموده شود."],
+ ["Rezaei Shahmirzadi et al.","2027","Remote reality capture for construction progress monitoring using Multi-Agent Robotic system for Inspection On-site (MARIO)","10.1016/j.isprsjprs.2026.10.004","بازرسی رباتیک و اتصال به BIM، اهمیت کنترل برداشت و ثبت زمان را نشان می‌دهد."]
+]
