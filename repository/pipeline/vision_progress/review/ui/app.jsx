@@ -1,13 +1,14 @@
+import {Trial} from './Trial'
 import React,{useEffect,useRef,useState,createContext,use,startTransition,ViewTransition} from 'react'
 import {createRoot} from 'react-dom/client'
 import d from './inputs.json'
 const fa=(x,n=2)=>Number(x).toLocaleString('fa-IR',{maximumFractionDigits:n}),signed=v=>v>0?'+'+fa(v):fa(v),pct=x=>fa(x)+'٪'
 const cats={later:'آخن',dev:'تنظیم آخن',uc1:'ماکت',uc2:'سازهٔ نمایشی',uc3:'سالن فولادی'}
-const sections=['دید سه‌بعدی','سهم شواهد','مصالح','تغییر زمانی','بازبینی','پیشینه','آمادگی دفاع']
-const slides=[Room,Ledger,Labels,Pairs,Review,Research,Defense],Context=createContext(null)
+const sections=['دید سه‌بعدی','سهم شواهد','مصالح','تغییر زمانی','بازبینی','آزمون هندسه','پیشینه','آمادگی دفاع']
+const slides=[Room,Ledger,Labels,Pairs,Review,Trial,Research,Defense],Context=createContext(null)
 const col=['#63dec3','#94adc4','#5c7695','#f6a868','#cc8ca1']
 const parts=[['supported','شاهد هم‌خوان','با متره کنترل شود'],['blind','فاقد دید هندسی کافی','برداشت مجدد از زاویهٔ دیگر'],['unmapped','بدون نگاشت معنایی','تعریف رده یا سند اجرایی مستقل'],['disputed','تعارض بین نماها','کنترل انسداد، تصویر و وضعیت دوربین'],['inconclusive','دیده‌شده و بی‌نتیجه','نمونهٔ مرجع و کنترل جنس']]
-const goals=[['سرعت بازسازی','دو بخش بازسازی R8 موجود است.','رقابت با فتوگرامتری روی یک فیلم، یک سخت‌افزار و مرز مشترک'],['درک معنایی','۳۱ اجرای تشخیص مصالح با ۲۷ نمای آزمون','آزمون کور روی پروژهٔ جدید و تفکیک جنس از وضعیت نصب'],['انطباق و مغایرت','هم‌ترازی با کمک نقشه و آزمون خارجی روی اسکن‌های ثبت‌شده','ثبت بدون تنظیم دستی و کنترل هندسه با نقاط مستقل و انحراف معلوم'],['زمان‌بندی و داشبورد','۳۴ جزء، ۱۳ فعالیت و فایل XML بازبینی','مترهٔ مستقل، وزن مصوب و آزمون ورود در Microsoft Project']]
+const goals=[['سرعت بازسازی','آزمون دو روش روی ۹۶ تصویر و دو بخش بازسازی R8','مقایسهٔ دو ابرنقاط متراکم با مرجع برداشت مستقل'],['درک معنایی','۳۱ اجرای تشخیص مصالح با ۲۷ نمای آزمون','آزمون کور روی پروژهٔ جدید و تفکیک جنس از وضعیت نصب'],['انطباق و مغایرت','آزمون چرخش و تشخیص نشانه‌های قرمز در دو برداشت','ثبت بدون تنظیم دستی و کنترل هندسه با نقاط مستقل و انحراف معلوم'],['زمان‌بندی و داشبورد','۳۴ جزء، ۱۳ فعالیت و فایل XML بازبینی','مترهٔ مستقل، وزن مصوب و آزمون ورود در Microsoft Project']]
 function Lead({title,children}){return <div className="lead"><h1>{title}</h1><p>{children}</p></div>}
 function Note({children}){return <p className="note">{children}</p>}
 function Choice({items,value,set}){return <div className="choices">{items.map(([v,x])=><button key={v} aria-pressed={v===value} onClick={()=>set(v)}>{x}</button>)}</div>}
@@ -82,7 +83,7 @@ function Shell(){
  const [i,set]=useState(0),Panel=slides[i]
  const go=v=>{if(v<0||v>=sections.length)return;startTransition(()=>set(v));window.scrollTo(0,0)}
  useEffect(()=>{const move=e=>{if(['SELECT','CANVAS','INPUT'].includes(e.target.tagName)||e.altKey||e.ctrlKey)return;if(e.key==='ArrowLeft')go(i+1);if(e.key==='ArrowRight')go(i-1)};window.addEventListener('keydown',move);return()=>window.removeEventListener('keydown',move)},[i])
- return <Context value={{go}}><a href="#main" className="skip">رفتن به محتوا</a><header><b dir="ltr">MyCON <small>R4</small></b><span>پایش پیشرفت ساخت</span><button className="fs" onClick={()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})}>تمام‌صفحه</button></header>
+ return <Context value={{go}}><a href="#main" className="skip">رفتن به محتوا</a><header><b dir="ltr">MyCON <small>R5</small></b><span>پایش پیشرفت ساخت</span><button className="fs" onClick={()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})}>تمام‌صفحه</button></header>
  <nav aria-label="بخش‌ها">{sections.map((s,k)=><button key={s} onClick={()=>go(k)} aria-current={k===i?'page':undefined}>{s}</button>)}</nav>
  <main id="main"><ViewTransition><section key={i}><Panel/></section></ViewTransition></main>
  <footer><button disabled={i===0} onClick={()=>go(i-1)}>قبلی</button><span>{fa(i+1)} از {fa(sections.length)}　 ·　 سید علی میرجعفری</span><button disabled={i===sections.length-1} onClick={()=>go(i+1)}>بعدی</button></footer></Context>

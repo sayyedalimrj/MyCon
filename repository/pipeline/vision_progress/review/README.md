@@ -1,5 +1,5 @@
-# MyCON R4 — evidence review
-Run from this directory on Python 3.12. The included compressed table contains component-scale statistics, not source scans. The planning example is a proposed room baseline, not a certified update.
+# MyCON R4 + R5 — evidence review
+Keep the adjacent geometry/published tables for the R5 view. Run from this directory on Python 3.12. The included compressed table contains component-scale statistics, not source scans. The planning example is a proposed room baseline, not a certified update.
 ```sh
 python study/evaluate.py
 python study/paired.py
