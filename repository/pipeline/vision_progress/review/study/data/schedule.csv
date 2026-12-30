@@ -1,0 +1,14 @@
+﻿activity_id,activity_name,wbs_code,planned_start_iso,planned_finish_iso,percent_complete,predecessors,trade,location,duration_days,start_day,end_day,activity_weight,activity_weight_basis,baseline_id,baseline_source,LS,LF,total_float,critical
+A01,دال کف خام,1.01,2026-10-01,2026-10-04,,,سازه,Room 13,3,0,3,12.0,scenario_only,SIM-R1,unapproved_scenario,0,3,0,1
+A02,تیرهای سقف,1.02,2026-10-04,2026-10-06,,A01,سازه,Room 13,2,3,5,9.0,scenario_only,SIM-R1,unapproved_scenario,3,5,0,1
+A03,نصب عرشه فلزی,1.03,2026-10-06,2026-10-08,,A02,سازه,Room 13,2,5,7,8.0,scenario_only,SIM-R1,unapproved_scenario,5,7,0,1
+A04,بتن روی عرشه,1.04,2026-10-08,2026-10-10,,A03,سازه,Room 13,2,7,9,10.0,scenario_only,SIM-R1,unapproved_scenario,7,9,0,1
+A05,قائم‌ها و نعل درگاه,1.05,2026-10-10,2026-10-12,,A04,سفت‌کاری,Room 13,2,9,11,7.0,scenario_only,SIM-R1,unapproved_scenario,9,11,0,1
+A06,دیوار بلوکی غربی,1.06,2026-10-12,2026-10-14,,A05,سفت‌کاری,Room 13,2,11,13,8.0,scenario_only,SIM-R1,unapproved_scenario,13,15,2,0
+A07,دیوار بلوکی جنوبی,1.07,2026-10-12,2026-10-14,,A05,سفت‌کاری,Room 13,2,11,13,7.0,scenario_only,SIM-R1,unapproved_scenario,11,13,0,1
+A08,دیوار بلوکی شرقی,1.08,2026-10-14,2026-10-16,,A07,سفت‌کاری,Room 13,2,13,15,8.0,scenario_only,SIM-R1,unapproved_scenario,13,15,0,1
+A09,جداره شمالی و پیشانی بازشو,1.09,2026-10-16,2026-10-17,,"A06,A08",سفت‌کاری,Room 13,1,15,16,5.0,scenario_only,SIM-R1,unapproved_scenario,15,16,0,1
+A10,اندود دیوارها,1.10,2026-10-17,2026-10-20,,A09,نازک‌کاری,Room 13,3,16,19,10.0,scenario_only,SIM-R1,unapproved_scenario,16,19,0,1
+A11,کف‌سازی نهایی,1.11,2026-10-20,2026-10-22,,A10,نازک‌کاری,Room 13,2,19,21,7.0,scenario_only,SIM-R1,unapproved_scenario,19,21,0,1
+A12,نصب پنجره قدی,1.12,2026-10-20,2026-10-21,,A10,نازک‌کاری,Room 13,1,19,20,5.0,scenario_only,SIM-R1,unapproved_scenario,20,21,1,0
+A13,نصب در داخلی,1.13,2026-10-22,2026-10-23,,"A11,A12",نازک‌کاری,Room 13,1,21,22,4.0,scenario_only,SIM-R1,unapproved_scenario,21,22,0,1

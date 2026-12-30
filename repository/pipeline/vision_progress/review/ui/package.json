@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "@fontsource/vazirmatn": "^6.0.1",
+    "@playwright/cli": "^0.1.27",
+    "@sparticuz/chromium": "^158.0.1",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.0-canary-0572957b-20261221",
+    "react-dom": "^19.3.0-canary-0572957b-20261221"
+  }
+}

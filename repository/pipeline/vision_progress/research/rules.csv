@@ -1,0 +1,14 @@
+activity,unit,channel,rule
+A01,m3,Concrete,Slab identity plus verified thickness and pour record
+A02,m,Steel beam,Continuous installed steel member centreline
+A03,m2,Deck,Installed ribbed sheet net area
+A04,m3,Concrete,Topping pour record and thickness required
+A05,m,Steel frame,Installed post or lintel axis and connections
+A06,m2,Masonry,Net installed block face excluding openings
+A07,m2,Masonry,Net installed block face excluding openings
+A08,m2,Masonry,Net installed block face excluding openings
+A09,m2,Masonry,Net installed returns and head
+A10,m2,Plaster,New plaster on wall face
+A11,m2,Screed,Finished floor surface
+A12,each,Glass,Window unit in opening with frame and glass
+A13,each,Door,Installed leaf and jamb

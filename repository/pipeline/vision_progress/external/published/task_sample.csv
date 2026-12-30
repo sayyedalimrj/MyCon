@@ -1,0 +1,13 @@
+﻿scene,task,matched,reference,predicted
+scene_001,1,115,11,23
+scene_001,Module1,115,11,23
+scene_002,1,115,11,29
+scene_002,Module1,115,11,29
+scene_003,1,115,11,21
+scene_003,Module1,115,11,21
+scene_004,1,115,17,29
+scene_004,Module1,115,17,29
+scene_005,1,115,108,109
+scene_005,Module1,115,108,109
+scene_007,1,115,108,110
+scene_007,Module1,115,108,110

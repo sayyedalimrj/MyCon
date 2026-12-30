@@ -1,0 +1,19 @@
+{
+"masonry":["دیوارچینی بلوکی یا آجری","unplastered masonry wall of individual blocks or bricks with visible mortar joints","unfinished concrete blockwork wall"],
+"deck":["عرشه یا ورق موج‌دار فلزی","underside of corrugated galvanized steel metal decking","ribbed shiny sheet metal roof"],
+"steel_frame":["قاب یا پروفیل فلزی","metal frame around a doorway or window","exposed narrow steel post or metal channel"],
+"steel_beam":["تیر فلزی","exposed structural steel I-beam with flanges","load-bearing metal ceiling beam"],
+"concrete":["بتن نمایان","exposed cast concrete slab with form marks","unfinished gray concrete floor"],
+"rough_floor":["کف زبر یا ملات","unfinished rough sand cement floor screed","dusty rough unfinished floor"],
+"plaster":["اندود یکپارچه","continuous smooth plaster coating on wall","wall covered in uniform smooth stucco without joints"],
+"paint":["رنگ نهایی","smooth painted interior wall with finished trim","finished painted wall surface"],
+"tile":["کاشی یا سرامیک","glazed ceramic floor or wall tiles with grout","finished polished tiled floor"],
+"glazing":["پنجره شیشه‌دار","installed glass window pane with reflections","glazed window with visible glazing"],
+"door":["لنگهٔ در","installed door leaf with handle and hinges","closed wooden door panel"],
+"opening":["بازشوی بدون لنگهٔ قابل‌رؤیت","empty open doorway or unfinished opening","opening in a wall with no door panel"],
+"timber":["چوب","wooden planks and visible wood grain","timber construction panel"],
+"insulation":["عایق","insulation blanket or rigid insulation boards","exposed thermal insulation"],
+"pipe":["لوله‌کشی","visible pipes and fittings","plumbing pipes"],
+"wire":["کابل یا سیم","electrical wire bundles or conduit","electrical cabling"],
+"unknown":["نامشخص","dark blurry image or obstructed scene","unidentifiable surface or irrelevant object"]
+}

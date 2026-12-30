@@ -1,0 +1,15 @@
+/*.zip
+/*.ifc
+/*.mp4
+/*.gguf
+/*.onnx
+/*.ready
+/chunks/
+/fast/
+/uc/
+/frames/
+/llama/
+/kit/
+/video_out/
+/results/
+__pycache__/

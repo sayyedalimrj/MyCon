@@ -1,0 +1,10 @@
+ifcopenshell==0.9.0.post1
+numpy==2.3.5
+onnxruntime==1.32.0
+opencv-python-headless==4.11.0.86
+plyfile==1.1.5
+requests==2.34.2
+scikit-learn==1.8.0
+scipy==1.17.0
+trimesh==5.2.6
+pillow==13.0.0
